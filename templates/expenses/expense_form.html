@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Edit Expense - {{ object.title }}{% else %}Record New Expense{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="d-flex align-items-center gap-2 mb-4">
+                <a href="{% url 'trip_detail' trip.pk %}?tab=expenses" class="btn btn-sm btn-outline-secondary d-flex align-items-center justify-content-center px-2 py-1">
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+                <div>
+                    <h1 class="h3 fw-bold mb-0">{% if object %}Edit Expense Details{% else %}Record Expense{% endif %}</h1>
+                    <p class="text-secondary mb-0">Automatically settles and deducts from member wallets</p>
+                </div>
+            </div>
+            
+            <div class="card card-flat shadow-sm">
+                <div class="card-body p-4">
+                    <form method="post" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger alert-custom mb-4">
+                                {% for error in form.non_field_errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.title.id_for_label }}" class="form-label fw-semibold">Expense Title</label>
+                                {{ form.title }}
+                                {% if form.title.errors %}
+                                    <div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.amount.id_for_label }}" class="form-label fw-semibold">Amount ({{ trip.currency }})</label>
+                                {{ form.amount }}
+                                {% if form.amount.errors %}
+                                    <div class="text-danger small mt-1">{{ form.amount.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.date.id_for_label }}" class="form-label fw-semibold">Date</label>
+                                {{ form.date }}
+                                {% if form.date.errors %}
+                                    <div class="text-danger small mt-1">{{ form.date.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="id_category_select" class="form-label fw-semibold">Category</label>
+                                {{ form.category_select }}
+                                {{ form.new_category_name }}
+                                {% if form.category_select.errors %}
+                                    <div class="text-danger small mt-1">{{ form.category_select.errors.0 }}</div>
+                                {% endif %}
+                                {% if form.new_category_name.errors %}
+                                    <div class="text-danger small mt-1">{{ form.new_category_name.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.paid_by.id_for_label }}" class="form-label fw-semibold">Paid By (Payer)</label>
+                                {{ form.paid_by }}
+                                {% if form.paid_by.errors %}
+                                    <div class="text-danger small mt-1">{{ form.paid_by.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.payment_source.id_for_label }}" class="form-label fw-semibold">Payment Source</label>
+                                {{ form.payment_source }}
+                                {% if form.payment_source.errors %}
+                                    <div class="text-danger small mt-1">{{ form.payment_source.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.location.id_for_label }}" class="form-label fw-semibold">Location (Optional)</label>
+                                {{ form.location }}
+                                {% if form.location.errors %}
+                                    <div class="text-danger small mt-1">{{ form.location.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.bill_image.id_for_label }}" class="form-label fw-semibold">Upload Receipt Image (Optional)</label>
+                                {{ form.bill_image }}
+                                {% if form.bill_image.errors %}
+                                    <div class="text-danger small mt-1">{{ form.bill_image.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="{{ form.notes.id_for_label }}" class="form-label fw-semibold">Notes / Details</label>
+                            {{ form.notes }}
+                            {% if form.notes.errors %}
+                                <div class="text-danger small mt-1">{{ form.notes.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a href="{% url 'trip_detail' trip.pk %}?tab=expenses" class="btn btn-outline-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-primary">{% if object %}Save Updates{% else %}Record Expense{% endif %}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const categorySelect = document.getElementById("id_category_select");
+        const newCategoryName = document.getElementById("id_new_category_name");
+
+        function toggleNewCategoryInput() {
+            if (categorySelect.value === "__new__") {
+                newCategoryName.style.display = "block";
+                newCategoryName.required = true;
+                newCategoryName.focus();
+            } else {
+                newCategoryName.style.display = "none";
+                newCategoryName.required = false;
+            }
+        }
+
+        categorySelect.addEventListener("change", toggleNewCategoryInput);
+        // Run on initial load in case of validation errors
+        toggleNewCategoryInput();
+    });
+</script>
+{% endblock %}

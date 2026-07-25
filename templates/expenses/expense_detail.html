@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+
+{% block title %}Expense - {{ expense.title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="d-flex align-items-center gap-2 mb-4">
+        <a href="{% url 'trip_detail' trip.pk %}?tab=expenses" class="btn btn-sm btn-outline-secondary d-flex align-items-center justify-content-center px-2 py-1">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <div>
+            <h1 class="h3 fw-bold mb-0">Expense Details</h1>
+            <p class="text-secondary mb-0">{{ trip.name }} &bull; {{ expense.date|date:"F d, Y" }}</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Details Card -->
+        <div class="col-lg-7 mb-4">
+            <div class="card card-flat shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-4">
+                        <div>
+                            <span class="badge bg-light text-secondary border px-2.5 py-1.5 mb-2">{{ expense.category.name }}</span>
+                            <h2 class="fw-bold text-primary mb-1">{{ expense.title }}</h2>
+                            {% if expense.location %}
+                                <p class="text-secondary small mb-0"><i class="bi bi-geo-alt-fill text-danger me-1"></i> {{ expense.location }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="text-end">
+                            <span class="fs-7 text-secondary d-block">Total Amount</span>
+                            <h3 class="fw-bold mb-0 text-primary">{{ trip.currency }} {{ expense.amount }}</h3>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4 bg-light rounded p-3">
+                        <div class="col-sm-6">
+                            <span class="fs-7 text-secondary d-block">Paid By (Payer)</span>
+                            <span class="fw-semibold">{{ expense.paid_by.name }}</span>
+                        </div>
+                        <div class="col-sm-6">
+                            <span class="fs-7 text-secondary d-block">Log Date</span>
+                            <span class="fw-semibold">{{ expense.created_at|date:"M d, Y, h:i A" }}</span>
+                        </div>
+                    </div>
+
+                    {% if expense.notes %}
+                        <div class="mb-4">
+                            <h6 class="fw-bold text-secondary">Notes</h6>
+                            <p class="text-secondary" style="font-size: 0.95rem; white-space: pre-wrap;">{{ expense.notes }}</p>
+                        </div>
+                    {% endif %}
+
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'expense_edit' trip.pk expense.pk %}" class="btn btn-primary d-flex align-items-center gap-1.5">
+                            <i class="bi bi-pencil"></i> Edit Expense
+                        </a>
+                        <a href="{% url 'expense_delete' trip.pk expense.pk %}" class="btn btn-outline-danger d-flex align-items-center gap-1.5">
+                            <i class="bi bi-trash"></i> Delete
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Source Details -->
+            {% if expense.payment_source == 'OUT_OF_POCKET' %}
+                <div class="card card-flat shadow-sm border-warning mb-4">
+                    <div class="card-header-clean bg-warning-light">
+                        <h5 class="mb-0 fw-bold text-warning-dark d-flex align-items-center gap-2">
+                            <i class="bi bi-wallet2"></i> Out-of-Pocket Payment
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <p class="mb-3 text-secondary">
+                            This expense was paid directly by <strong>{{ expense.paid_by.name }}</strong> using their own personal cash/card outside of the trip's advance money pool.
+                        </p>
+                        <div class="p-3 bg-light rounded">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-secondary small">Total Paid by {{ expense.paid_by.name }}</span>
+                                <span class="fw-bold text-success">+ {{ trip.currency }} {{ expense.amount }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-secondary small">Trip Member count</span>
+                                <span class="fw-semibold">{{ trip.members.count }} members</span>
+                            </div>
+                            <hr class="my-2">
+                            <div class="d-flex justify-content-between">
+                                <span class="text-secondary small">Equal Share (Cost per person)</span>
+                                <span class="fw-bold text-primary">{{ trip.currency }} {{ expense.amount|stringformat:".2f" }} / {{ trip.members.count }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <!-- Sequential Deductions Audit -->
+                <div class="card card-flat shadow-sm">
+                    <div class="card-header-clean">
+                        <h5 class="mb-0 fw-bold d-flex align-items-center gap-2">
+                            <i class="bi bi-cash-stack text-success"></i> Sequential Wallet Deductions
+                        </h5>
+                    </div>
+                    <div class="card-body-clean p-0">
+                        <div class="table-responsive">
+                            <table class="table table-clean mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Wallet</th>
+                                        <th>Deducted Amount</th>
+                                        <th>Wallet Balance After</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for dec in deductions %}
+                                        <tr>
+                                            <td class="fw-semibold">{{ dec.wallet.trip_member.name }}</td>
+                                            <td class="text-danger fw-bold">- {{ trip.currency }} {{ dec.amount }}</td>
+                                            <td class="text-muted">{{ trip.currency }} {{ dec.remaining_wallet_balance }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Receipt Card -->
+        <div class="col-lg-5">
+            <div class="card card-flat shadow-sm text-center p-4">
+                <h5 class="fw-bold mb-3 text-start">Receipt / Bill Image</h5>
+                {% if expense.bill_image %}
+                    <div class="mb-3 border rounded overflow-hidden" style="max-height: 400px; background-color: #f1f5f9;">
+                        <img src="{{ expense.bill_image.url }}" class="img-fluid" style="object-fit: contain; max-height: 400px;" alt="Receipt">
+                    </div>
+                    <div class="d-grid">
+                        <a href="{{ expense.bill_image.url }}" target="_blank" class="btn btn-outline-primary d-flex align-items-center justify-content-center gap-1.5">
+                            <i class="bi bi-eye"></i> View Full Image
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="py-5 bg-light rounded border border-dashed mb-3">
+                        <i class="bi bi-file-earmark-text display-4 text-muted mb-2"></i>
+                        <p class="text-secondary mb-0">No receipt attached to this expense.</p>
+                    </div>
+                    <a href="{% url 'expense_edit' trip.pk expense.pk %}" class="btn btn-sm btn-outline-primary">Attach Receipt</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

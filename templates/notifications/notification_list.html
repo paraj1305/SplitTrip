@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 fw-bold mb-1">Notification Center</h1>
+                    <p class="text-secondary mb-0">Stay updated on your trip budgets and settlements</p>
+                </div>
+            </div>
+            
+            <div class="card card-flat shadow-sm">
+                <div class="card-body p-4">
+                    {% if notifications %}
+                        <div class="list-group list-group-flush">
+                            {% for notif in notifications %}
+                                <div class="list-group-item px-0 py-3 border-0 border-bottom d-flex align-items-start justify-content-between gap-3 {% if not notif.is_read %}bg-light-subtle{% endif %}">
+                                    <div class="d-flex align-items-start gap-3">
+                                        <!-- Styled Icon depending on type -->
+                                        <div class="rounded-circle p-2 d-flex align-items-center justify-content-center 
+                                            {% if notif.notification_type == 'BUDGET_LIMIT' %}bg-danger-light text-danger
+                                            {% elif notif.notification_type == 'LOW_BALANCE' %}bg-warning-light text-warning
+                                            {% elif notif.notification_type == 'ADVANCE_ADDED' %}bg-success-light text-success
+                                            {% else %}bg-primary-light text-primary{% endif %}" 
+                                            style="width: 42px; height: 42px; font-size: 1.2rem; flex-shrink: 0;">
+                                            {% if notif.notification_type == 'BUDGET_LIMIT' %}
+                                                <i class="bi bi-exclamation-octagon-fill"></i>
+                                            {% elif notif.notification_type == 'LOW_BALANCE' %}
+                                                <i class="bi bi-wallet2"></i>
+                                            {% elif notif.notification_type == 'ADVANCE_ADDED' %}
+                                                <i class="bi bi-cash-stack"></i>
+                                            {% elif notif.notification_type == 'SETTLEMENT_READY' %}
+                                                <i class="bi bi-check-all"></i>
+                                            {% else %}
+                                                <i class="bi bi-info-circle-fill"></i>
+                                            {% endif %}
+                                        </div>
+                                        
+                                        <div>
+                                            <div class="d-flex align-items-center gap-2 mb-1">
+                                                <h6 class="fw-bold mb-0 {% if not notif.is_read %}text-primary{% else %}text-secondary{% endif %}">
+                                                    {{ notif.title }}
+                                                </h6>
+                                                {% if not notif.is_read %}
+                                                    <span class="badge bg-primary rounded-pill" style="font-size: 0.6rem; padding: 0.25em 0.5em;">New</span>
+                                                {% endif %}
+                                            </div>
+                                            <p class="text-secondary mb-1 small">{{ notif.message }}</p>
+                                            <span class="text-muted small" style="font-size: 0.75rem;">{{ notif.created_at|date:"M d, Y, h:i A" }}</span>
+                                        </div>
+                                    </div>
+                                    
+                                    {% if not notif.is_read %}
+                                        <form method="post" action="{% url 'notification_mark_read' notif.pk %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary py-1 px-2.5" style="font-size: 0.8rem;">
+                                                Mark Read
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5 text-secondary">
+                            <i class="bi bi-bell-slash display-5 mb-3"></i>
+                            <h5>All caught up!</h5>
+                            <p class="mb-0">You have no new notifications.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

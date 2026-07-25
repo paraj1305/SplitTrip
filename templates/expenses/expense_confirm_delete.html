@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Expense - {{ object.title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 60vh;">
+    <div class="col-md-6">
+        <div class="card card-flat shadow-sm border-danger">
+            <div class="card-body p-5 text-center">
+                <i class="bi bi-cart-x text-danger display-1 mb-4"></i>
+                <h3 class="fw-bold text-danger mb-3">Delete Expense?</h3>
+                <p class="text-secondary mb-4">
+                    Are you sure you want to delete the expense <strong>{{ object.title }}</strong>? 
+                    This will restore <strong>{{ object.trip.currency }} {{ object.amount }}</strong> back to the respective member wallets.
+                </p>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex gap-2 justify-content-center">
+                        <a href="{% url 'trip_detail' object.trip.pk %}?tab=expenses" class="btn btn-outline-secondary">Cancel, Keep Expense</a>
+                        <button type="submit" class="btn btn-danger">Yes, Delete Expense</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

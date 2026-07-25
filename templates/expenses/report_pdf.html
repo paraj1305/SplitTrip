@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>SplitTrip Report - {{ trip.name }}</title>
+    <style>
+        @page {
+            size: a4;
+            margin: 2cm;
+            @bottom-right {
+                content: "Page " counter(page) " of " counter(pages);
+                font-family: Arial, sans-serif;
+                font-size: 8pt;
+                color: #64748b;
+            }
+        }
+        body {
+            font-family: Arial, sans-serif;
+            color: #0f172a;
+            font-size: 10pt;
+            line-height: 1.4;
+        }
+        h1 {
+            color: #4f46e5;
+            font-size: 20pt;
+            margin-bottom: 5px;
+        }
+        h2 {
+            color: #1e293b;
+            font-size: 14pt;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 5px;
+            margin-top: 25px;
+            margin-bottom: 10px;
+        }
+        .header-table {
+            width: 100%;
+            margin-bottom: 25px;
+        }
+        .header-table td {
+            vertical-align: top;
+        }
+        .stats-table {
+            width: 100%;
+            margin-bottom: 20px;
+            border-collapse: collapse;
+        }
+        .stats-table td {
+            padding: 8px 12px;
+            border: 1px solid #e2e8f0;
+        }
+        .stats-label {
+            font-weight: bold;
+            color: #475569;
+            width: 35%;
+            background-color: #f8fafc;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        .data-table th {
+            background-color: #475569;
+            color: #ffffff;
+            font-weight: bold;
+            text-align: left;
+            padding: 8px 10px;
+            font-size: 9pt;
+        }
+        .data-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 9pt;
+            vertical-align: middle;
+        }
+        .text-right {
+            text-align: right;
+        }
+        .badge {
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-size: 8pt;
+            font-weight: bold;
+        }
+        .badge-success {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        .badge-danger {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+        .badge-info {
+            background-color: #ecfeff;
+            color: #155e75;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Block -->
+    <table class="header-table">
+        <tr>
+            <td>
+                <h1>{{ trip.name }}</h1>
+                <p style="color: #64748b; margin-top: 0;">SplitTrip Expense Management Summary</p>
+            </td>
+            <td class="text-right" style="vertical-align: middle;">
+                <p style="font-weight: bold; margin: 0;">Status: {{ trip.get_status_display }}</p>
+                <p style="color: #64748b; margin: 5px 0 0 0; font-size: 9pt;">Report generated: {% now "Y-m-d H:i" %}</p>
+            </td>
+        </tr>
+    </table>
+
+    <!-- Overview Stats -->
+    <h2>Trip Overview</h2>
+    <table class="stats-table">
+        <tr>
+            <td class="stats-label">Destination</td>
+            <td>{{ trip.destination }}</td>
+        </tr>
+        <tr>
+            <td class="stats-label">Duration</td>
+            <td>{{ trip.start_date|date:"Y-m-d" }} to {{ trip.end_date|date:"Y-m-d" }}</td>
+        </tr>
+        <tr>
+            <td class="stats-label">Budget Limit</td>
+            <td>{{ trip.currency }} {{ trip.budget }}</td>
+        </tr>
+        <tr>
+            <td class="stats-label">Total Expenses Logged</td>
+            <td style="color: #b91c1c; font-weight: bold;">{{ trip.currency }} {{ total_expenses }}</td>
+        </tr>
+        <tr>
+            <td class="stats-label">Total Wallet Advances</td>
+            <td style="color: #047857; font-weight: bold;">{{ trip.currency }} {{ advance_collected }}</td>
+        </tr>
+        <tr>
+            <td class="stats-label">Remaining Wallet Pool</td>
+            <td>{{ trip.currency }} {{ wallet_balance }}</td>
+        </tr>
+    </table>
+
+    <!-- Member Wallets -->
+    <h2>Members & Wallets</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Member Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th class="text-right">Money Added</th>
+                <th class="text-right">Money Used</th>
+                <th class="text-right">Balance</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for m in members %}
+                <tr>
+                    <td><strong>{{ m.name }}</strong></td>
+                    <td>{{ m.email }}</td>
+                    <td>{{ m.get_role_display }}</td>
+                    <td class="text-right">{{ trip.currency }} {{ m.wallet.money_added }}</td>
+                    <td class="text-right" style="color: #b91c1c;">{{ trip.currency }} {{ m.wallet.money_used }}</td>
+                    <td class="text-right" style="font-weight: bold;">{{ trip.currency }} {{ m.wallet.balance }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Category Spending -->
+    <h2>Spending by Category</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Category</th>
+                <th class="text-right">Total Spent</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for cat in categories %}
+                <tr>
+                    <td>{{ cat.name }}</td>
+                    <td class="text-right" style="font-weight: bold;">{{ trip.currency }} {{ cat.amount }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Settlements -->
+    <div style="page-break-before: always;"></div>
+    <h2>Suggested Settlements</h2>
+    {% if settlements %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Debtor (Who Pays)</th>
+                    <th>Creditor (Who Receives)</th>
+                    <th class="text-right">Amount</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in settlements %}
+                    <tr>
+                        <td style="color: #b91c1c;"><strong>{{ s.from_member.name }}</strong></td>
+                        <td style="color: #047857;"><strong>{{ s.to_member.name }}</strong></td>
+                        <td class="text-right" style="font-weight: bold;">{{ trip.currency }} {{ s.amount }}</td>
+                        <td>
+                            <span class="badge {% if s.status == 'PAID' %}badge-success{% else %}badge-danger{% endif %}">
+                                {{ s.get_status_display }}
+                            </span>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p style="color: #64748b; font-style: italic;">No pending settlements required.</p>
+    {% endif %}
+
+    <!-- Expenses Registry -->
+    <h2>Expense Log</h2>
+    {% if expenses %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Paid By</th>
+                    <th>Paid Via</th>
+                    <th class="text-right">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in expenses %}
+                    <tr>
+                        <td>{{ e.date|date:"Y-m-d" }}</td>
+                        <td>{{ e.title }}</td>
+                        <td>{{ e.category.name }}</td>
+                        <td>{{ e.paid_by.name }}</td>
+                        <td>{{ e.get_payment_source_display }}</td>
+                        <td class="text-right" style="font-weight: bold;">{{ trip.currency }} {{ e.amount }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p style="color: #64748b; font-style: italic;">No expenses recorded.</p>
+    {% endif %}
+
+    <!-- Wallet Transaction Audit -->
+    <h2>Wallet Transaction History</h2>
+    {% if wallet_transactions %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Member</th>
+                    <th>Type</th>
+                    <th class="text-right">Amount</th>
+                    <th>Remark</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tx in wallet_transactions %}
+                    <tr>
+                        <td>{{ tx.created_at|date:"Y-m-d H:i" }}</td>
+                        <td>{{ tx.wallet.trip_member.name }}</td>
+                        <td>{{ tx.get_transaction_type_display }}</td>
+                        <td class="text-right" style="font-weight: bold; {% if tx.transaction_type == 'DEPOSIT' %}color: #047857;{% else %}color: #b91c1c;{% endif %}">
+                            {{ tx.amount }}
+                        </td>
+                        <td>{{ tx.remark }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p style="color: #64748b; font-style: italic;">No wallet history available.</p>
+    {% endif %}
+
+</body>
+</html>

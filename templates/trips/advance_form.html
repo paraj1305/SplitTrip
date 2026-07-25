@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Advance Money{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="d-flex align-items-center gap-2 mb-4">
+                <a href="{% url 'trip_detail' trip.pk %}?tab=settlements" class="btn btn-sm btn-outline-secondary d-flex align-items-center justify-content-center px-2 py-1">
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+                <div>
+                    <h1 class="h3 fw-bold mb-0">Record Advance Money</h1>
+                </div>
+            </div>
+            
+            <div class="card card-flat shadow-sm">
+                <div class="card-body p-4">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger alert-custom mb-3">
+                                {% for error in form.non_field_errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        
+                        <div class="mb-3">
+                            <label for="memberSelect" class="form-label fw-semibold">Select Member</label>
+                            <select name="member" id="memberSelect" class="form-select" required>
+                                <option value="" disabled selected>-- Select Member --</option>
+                                {% for member in members %}
+                                    <option value="{{ member.pk }}">{{ member.name }} (Wallet Balance: {{ trip.currency }} {{ member.wallet.balance }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.amount.id_for_label }}" class="form-label fw-semibold">Advance Amount ({{ trip.currency }})</label>
+                            {{ form.amount }}
+                            {% if form.amount.errors %}
+                                <div class="text-danger small mt-1">{{ form.amount.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.payment_method.id_for_label }}" class="form-label fw-semibold">Payment Method</label>
+                            {{ form.payment_method }}
+                            {% if form.payment_method.errors %}
+                                <div class="text-danger small mt-1">{{ form.payment_method.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="{{ form.remark.id_for_label }}" class="form-label fw-semibold">Remark / Description</label>
+                            {{ form.remark }}
+                            {% if form.remark.errors %}
+                                <div class="text-danger small mt-1">{{ form.remark.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a href="{% url 'trip_detail' trip.pk %}?tab=settlements" class="btn btn-outline-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-primary">Add Advance</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

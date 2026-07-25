@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Category Analytics - {{ trip.name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="d-flex align-items-center gap-2 mb-4">
+        <a href="{% url 'trip_detail' trip.pk %}?tab=expenses" class="btn btn-sm btn-outline-secondary d-flex align-items-center justify-content-center px-2 py-1">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <div>
+            <h1 class="h3 fw-bold mb-0">Category Breakdown</h1>
+            <p class="text-secondary mb-0">Expense analytics by category for {{ trip.name }}</p>
+        </div>
+    </div>
+
+    <div class="card card-flat shadow-sm">
+        <div class="card-header-clean">
+            <h5 class="mb-0 fw-bold">Spending by Category</h5>
+        </div>
+        <div class="card-body-clean p-0">
+            {% if category_stats %}
+                <div class="table-responsive">
+                    <table class="table table-clean mb-0">
+                        <thead>
+                            <tr>
+                                <th>Category Name</th>
+                                <th>Expense Count</th>
+                                <th>Total Amount</th>
+                                <th style="width: 30%;">% of Budget</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for stat in category_stats %}
+                                <tr>
+                                    <td class="fw-semibold">
+                                        <i class="bi bi-tag-fill text-secondary me-2"></i> {{ stat.category.name }}
+                                    </td>
+                                    <td>{{ stat.count }}</td>
+                                    <td class="fw-bold text-primary">{{ trip.currency }} {{ stat.amount }}</td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="progress progress-thin flex-grow-1 bg-light">
+                                                <div class="progress-bar bg-primary" role="progressbar" style="width: {{ stat.percentage }}%;" aria-valuenow="{{ stat.percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+                                            </div>
+                                            <span class="small text-secondary">{{ stat.percentage }}%</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5 text-secondary">
+                    <i class="bi bi-tags display-5 mb-3"></i>
+                    <h5>No category stats available</h5>
+                    <p class="mb-0">Record some expenses with categories to generate statistics.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

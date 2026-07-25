@@ -1,0 +1,258 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="h3 fw-bold mb-1">Welcome back, {{ user.first_name }}!</h1>
+            <p class="text-secondary mb-0">Here is a summary of your trips and split balances.</p>
+        </div>
+    </div>
+
+    <!-- Aggregate Stats Row -->
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-3 mb-4">
+        <div class="col">
+            <div class="metric-card shadow-sm">
+                <div>
+                    <p class="metric-label">My Total Trips</p>
+                    <h3 class="metric-value">{{ total_trips }}</h3>
+                    <span class="text-muted small">{{ ongoing_trips }} ongoing &bull; {{ upcoming_trips }} upcoming</span>
+                </div>
+                <div class="metric-icon indigo">
+                    <i class="bi bi-compass"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="metric-card shadow-sm">
+                <div>
+                    <p class="metric-label">My Expenses Share</p>
+                    <h3 class="metric-value">₹ {{ total_expenses }}</h3>
+                    <span class="text-muted small">My equal share of spent costs</span>
+                </div>
+                <div class="metric-icon rose">
+                    <i class="bi bi-cart-check"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="metric-card shadow-sm">
+                <div>
+                    <p class="metric-label">Total Money Given</p>
+                    <h3 class="metric-value">₹ {{ money_given }}</h3>
+                    <span class="text-muted small">Advances paid into wallets</span>
+                </div>
+                <div class="metric-icon emerald">
+                    <i class="bi bi-cash-stack"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="metric-card shadow-sm">
+                <div>
+                    <p class="metric-label">Settlement Summary</p>
+                    <h3 class="metric-value {% if money_to_receive > money_to_pay %}text-success{% elif money_to_pay > money_to_receive %}text-danger{% endif %}">
+                        ₹ {{ money_to_receive }} / ₹ {{ money_to_pay }}
+                    </h3>
+                    <span class="text-muted small">To Receive / To Pay (Pending)</span>
+                </div>
+                <div class="metric-icon amber">
+                    <i class="bi bi-arrow-down-up"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row mb-4">
+        <!-- Monthly Expenses -->
+        <div class="col-lg-8 mb-4 mb-lg-0">
+            <div class="card card-flat shadow-sm h-100">
+                <div class="card-header-clean">
+                    <h5 class="mb-0 fw-bold">Trip Spending Timeline</h5>
+                </div>
+                <div class="card-body-clean">
+                    <div style="height: 300px; position: relative;">
+                        <canvas id="monthlyExpensesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Category breakdown -->
+        <div class="col-lg-4">
+            <div class="card card-flat shadow-sm h-100">
+                <div class="card-header-clean">
+                    <h5 class="mb-0 fw-bold">Spending by Category</h5>
+                </div>
+                <div class="card-body-clean d-flex align-items-center justify-content-center">
+                    <div style="height: 260px; width: 100%; position: relative;">
+                        <canvas id="categoryExpensesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Trip Spending Distribution -->
+        <div class="col-lg-6 mb-4 mb-lg-0">
+            <div class="card card-flat shadow-sm h-100">
+                <div class="card-header-clean">
+                    <h5 class="mb-0 fw-bold">Expenses by Trip</h5>
+                </div>
+                <div class="card-body-clean">
+                    <div style="height: 300px; position: relative;">
+                        <canvas id="tripSpendingChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Recent Activities Feed -->
+        <div class="col-lg-6">
+            <div class="card card-flat shadow-sm h-100">
+                <div class="card-header-clean">
+                    <h5 class="mb-0 fw-bold">Recent Activities</h5>
+                </div>
+                <div class="card-body-clean">
+                    {% if activities %}
+                        <div class="timeline-activity">
+                            {% for act in activities %}
+                                <div class="d-flex align-items-start gap-3 mb-3 border-bottom pb-2">
+                                    <div class="bg-light rounded p-2 d-flex align-items-center justify-content-center {{ act.color }}" style="width: 38px; height: 38px; font-size: 1.1rem;">
+                                        <i class="bi {{ act.icon }}"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6 class="fw-semibold mb-0 text-primary" style="font-size: 0.95rem;">{{ act.title }}</h6>
+                                        <span class="text-secondary small">{{ act.trip }} &bull; {{ act.date|date:"M d, h:i A" }}</span>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5 text-secondary">
+                            <i class="bi bi-activity display-6 mb-2"></i>
+                            <p class="mb-0">No recent activity on your trips.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // --- 1. Monthly Spending Chart ---
+        const monthlyData = {{ chart_monthly_spending|safe }};
+        const monthlyCtx = document.getElementById('monthlyExpensesChart').getContext('2d');
+        
+        if (monthlyData.length > 0) {
+            new Chart(monthlyCtx, {
+                type: 'line',
+                data: {
+                    labels: monthlyData.map(d => d.label),
+                    datasets: [{
+                        label: 'Total Expenses (₹)',
+                        data: monthlyData.map(d => d.value),
+                        borderColor: '#4f46e5',
+                        backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                        borderWidth: 2.5,
+                        fill: true,
+                        tension: 0.3,
+                        pointBackgroundColor: '#4f46e5'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        } else {
+            // Render placeholder text
+            monthlyCtx.font = "14px sans-serif";
+            monthlyCtx.fillStyle = "#94a3b8";
+            monthlyCtx.fillText("No data recorded yet", 50, 100);
+        }
+
+        // --- 2. Category Spending Chart ---
+        const categoryData = {{ chart_category_spending|safe }};
+        const categoryCtx = document.getElementById('categoryExpensesChart').getContext('2d');
+        
+        if (categoryData.length > 0) {
+            new Chart(categoryCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: categoryData.map(d => d.label),
+                    datasets: [{
+                        data: categoryData.map(d => d.value),
+                        backgroundColor: [
+                            '#4f46e5', '#10b981', '#f59e0b', '#ef4444', 
+                            '#06b6d4', '#8b5cf6', '#ec4899', '#64748b'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+                    }
+                }
+            });
+        } else {
+            categoryCtx.font = "14px sans-serif";
+            categoryCtx.fillStyle = "#94a3b8";
+            categoryCtx.fillText("No data recorded yet", 50, 100);
+        }
+
+        // --- 3. Trip Spending Chart ---
+        const tripSpendingData = {{ chart_trip_spending|safe }};
+        const tripCtx = document.getElementById('tripSpendingChart').getContext('2d');
+        
+        if (tripSpendingData.length > 0) {
+            new Chart(tripCtx, {
+                type: 'bar',
+                data: {
+                    labels: tripSpendingData.map(d => d.label),
+                    datasets: [{
+                        label: 'Total Expenses (₹)',
+                        data: tripSpendingData.map(d => d.value),
+                        backgroundColor: '#4f46e5',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        } else {
+            tripCtx.font = "14px sans-serif";
+            tripCtx.fillStyle = "#94a3b8";
+            tripCtx.fillText("No data recorded yet", 50, 100);
+        }
+    });
+</script>
+{% endblock %}

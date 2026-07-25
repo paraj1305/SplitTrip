@@ -1,0 +1,428 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+    --bg-color: #f8fafc;
+    --card-bg: #ffffff;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #94a3b8;
+    --border-color: #f1f5f9;
+    --border-clean: #e2e8f0;
+    
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --primary-light: #f5f3ff;
+    
+    --success: #10b981;
+    --success-light: #ecfdf5;
+    --success-dark: #047857;
+    
+    --danger: #ef4444;
+    --danger-light: #fef2f2;
+    --danger-dark: #b91c1c;
+    
+    --warning: #f59e0b;
+    --warning-light: #fffbeb;
+    --warning-dark: #b45309;
+    
+    --info: #06b6d4;
+    --info-light: #ecfeff;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    letter-spacing: -0.015em;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Sidebar and Layout Navigation */
+.navbar-brand {
+    font-weight: 800;
+    letter-spacing: -0.8px;
+    font-size: 1.4rem;
+    color: var(--primary) !important;
+    display: flex;
+    align-items: center;
+}
+
+.main-container {
+    flex: 1;
+    display: flex;
+    position: relative;
+}
+
+/* Clean Sidebar (Notion-style Light Sidebar) */
+.sidebar {
+    width: 250px;
+    background-color: #ffffff;
+    border-right: 1px solid var(--border-clean) !important;
+    min-height: calc(100vh - 57px);
+    padding-top: 1.5rem;
+}
+
+.sidebar .nav-link {
+    color: var(--text-secondary);
+    font-weight: 500;
+    font-size: 0.9rem;
+    padding: 0.7rem 1.25rem;
+    border-radius: 8px;
+    margin: 0.2rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sidebar .nav-link i {
+    font-size: 1.1rem;
+}
+
+.sidebar .nav-link:hover {
+    color: var(--primary);
+    background-color: var(--primary-light);
+}
+
+.sidebar .nav-link.active {
+    color: var(--primary);
+    background-color: var(--primary-light);
+    font-weight: 600;
+}
+
+.sidebar-heading {
+    padding: 1.2rem 1.75rem 0.4rem;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    font-weight: 700;
+}
+
+.content-area {
+    flex: 1;
+    padding: 2.2rem;
+    background-color: var(--bg-color);
+    overflow-y: auto;
+}
+
+/* Glassmorphism & Modern Rounded Cards */
+.card-flat {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-clean) !important;
+    border-radius: 16px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -2px rgba(0, 0, 0, 0.02);
+}
+
+.card-flat:hover {
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.04), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+}
+
+.card-header-clean {
+    padding: 1.25rem 1.5rem;
+    background-color: transparent;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.card-body-clean {
+    padding: 1.5rem;
+}
+
+/* Premium Form Elements */
+.form-control, .form-select,
+input[type="text"], input[type="password"], input[type="email"], input[type="number"], input[type="date"], select, textarea {
+    border: 1px solid var(--border-clean);
+    border-radius: 10px;
+    padding: 0.65rem 1rem;
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    background-color: #ffffff;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    width: 100%;
+}
+
+.form-control:focus, .form-select:focus,
+input[type="text"]:focus, input[type="password"]:focus, input[type="email"]:focus, input[type="number"]:focus, input[type="date"]:focus, select:focus, textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+    outline: 0;
+}
+
+.form-label {
+    font-size: 0.85rem;
+    margin-bottom: 0.4rem;
+    color: var(--text-secondary);
+}
+
+/* Custom Styled Tables */
+.table-clean {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+}
+
+.table-clean th {
+    background-color: #f8fafc;
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border-clean);
+}
+
+.table-clean td {
+    padding: 1.1rem 1.25rem;
+    font-size: 0.9rem;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    vertical-align: middle;
+}
+
+.table-clean tr:hover td {
+    background-color: #fafafa;
+}
+
+/* Custom Buttons Styling */
+.btn {
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 0.6rem 1.25rem;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+}
+
+.btn-sm {
+    padding: 0.4rem 0.9rem;
+    font-size: 0.8rem;
+    border-radius: 8px;
+}
+
+.btn-primary {
+    background-color: var(--primary);
+    border-color: var(--primary);
+}
+
+.btn-primary:hover, .btn-primary:focus {
+    background-color: var(--primary-hover);
+    border-color: var(--primary-hover);
+    transform: translateY(-1px);
+}
+
+.btn-outline-primary {
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+}
+
+/* Avatars and Indicators */
+.avatar-sm {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 0 1px var(--border-clean);
+}
+
+.avatar-placeholder-sm {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--primary-light);
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 0 1px var(--border-clean);
+}
+
+.badge-custom {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.35rem 0.65rem;
+    border-radius: 6px;
+}
+
+.badge-owner {
+    background-color: var(--primary-light);
+    color: var(--primary);
+}
+
+.badge-admin {
+    background-color: #ecfdf5;
+    color: #059669;
+}
+
+.badge-member {
+    background-color: #f1f5f9;
+    color: #475569;
+}
+
+/* Notification & Alert styling */
+.alert-custom {
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    border: 0;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+/* Soft colored background helper classes */
+.bg-primary-light { background-color: var(--primary-light); }
+.bg-success-light { background-color: var(--success-light); }
+.bg-danger-light { background-color: var(--danger-light); }
+.bg-warning-light { background-color: var(--warning-light); }
+
+.text-success-dark { color: var(--success-dark); }
+.text-danger-dark { color: var(--danger-dark); }
+.text-warning-dark { color: var(--warning-dark); }
+
+/* MOBILE BOTTOM NAVIGATION BAR STYLING */
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 66px;
+    background-color: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border-clean);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 1000;
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.03);
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+.bottom-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: var(--text-secondary);
+    font-size: 0.68rem;
+    font-weight: 600;
+    width: 25%;
+    height: 100%;
+    transition: color 0.15s ease;
+}
+
+.bottom-nav-item i {
+    font-size: 1.35rem;
+    margin-bottom: 2px;
+    transition: transform 0.15s ease;
+}
+
+.bottom-nav-item:hover, .bottom-nav-item.active {
+    color: var(--primary);
+}
+
+.bottom-nav-item:active i {
+    transform: scale(0.9);
+}
+
+.bottom-nav-badge {
+    position: absolute;
+    top: 6px;
+    right: 32%;
+    background-color: var(--danger);
+    color: white;
+    font-size: 0.6rem;
+    padding: 0.15rem 0.35rem;
+    border-radius: 10px;
+    font-weight: 700;
+}
+
+/* Metric Cards */
+.metric-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-clean) !important;
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -2px rgba(0, 0, 0, 0.02);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.metric-card:hover {
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.04), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+    transform: translateY(-2px);
+}
+.metric-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+    margin-bottom: 0.35rem;
+}
+.metric-value {
+    font-size: 1.45rem;
+    font-weight: 800;
+    margin-bottom: 0.25rem;
+    letter-spacing: -0.5px;
+}
+.metric-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+.metric-icon.indigo {
+    background-color: var(--primary-light);
+    color: var(--primary);
+}
+.metric-icon.rose {
+    background-color: var(--danger-light);
+    color: var(--danger);
+}
+.metric-icon.emerald {
+    background-color: var(--success-light);
+    color: var(--success-dark);
+}
+.metric-icon.amber {
+    background-color: var(--warning-light);
+    color: var(--warning-dark);
+}
+
+/* Mobile responsive padding and styles overrides */
+@media (max-width: 991.98px) {
+    body {
+        padding-bottom: 76px; /* Ensure content isn't covered by bottom nav */
+    }
+    
+    .content-area {
+        padding: 1.25rem;
+    }
+    
+    .navbar {
+        background-color: #ffffff !important;
+        border-bottom: 1px solid var(--border-clean) !important;
+    }
+    
+    .navbar-brand {
+        color: var(--primary) !important;
+    }
+}

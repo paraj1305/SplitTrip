@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Unlock Trip - {{ trip.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center py-5">
+        <div class="col-md-5">
+            <div class="text-center mb-4">
+                <i class="bi bi-shield-lock-fill text-primary display-3 mb-2"></i>
+                <h1 class="h3 fw-bold mb-1">Passcode Protected</h1>
+                <p class="text-secondary mb-0">Enter the passcode to access the details for <strong>{{ trip.name }}</strong></p>
+            </div>
+            
+            <div class="card card-flat shadow-sm">
+                <div class="card-body p-4">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-custom mb-3">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <form method="post" action="{% url 'trip_unlock' trip.pk %}">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <label for="passcode" class="form-label fw-semibold">Access Passcode / Pattern</label>
+                            <input type="password" name="passcode" id="passcode" class="form-control text-center fs-5" style="letter-spacing: 0.1em; height: 48px;" placeholder="••••" required autofocus>
+                            <div class="form-text text-center mt-2 small">This passcode was set by the trip organizer.</div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary py-2.5 fw-semibold">
+                                <i class="bi bi-unlock-fill me-1"></i> Unlock Trip Details
+                            </button>
+                            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary py-2.5">
+                                Back to Home
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}My Trips{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">My Trips</h1>
+            <p class="text-secondary mb-0">Create and manage your travel groups and expense pools</p>
+        </div>
+        <a href="{% url 'trip_create' %}" class="btn btn-primary d-flex align-items-center gap-2">
+            <i class="bi bi-plus-circle"></i> Create Trip
+        </a>
+    </div>
+
+    {% if trips %}
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            {% for trip in trips %}
+                <div class="col">
+                    <div class="card card-flat h-100 shadow-sm overflow-hidden">
+                        <!-- Cover Image / Gradient Placeholder -->
+                        <div style="height: 140px; position: relative;" class="bg-secondary">
+                            {% if trip.cover_image %}
+                                <img src="{{ trip.cover_image.url }}" class="w-100 h-100" style="object-fit: cover;" alt="{{ trip.name }}">
+                            {% else %}
+                                <div class="w-100 h-100" style="background: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%);"></div>
+                            {% endif %}
+                            
+                            <!-- Status Badge -->
+                            <span class="position-absolute top-0 end-0 m-3 badge px-2.5 py-1.5 fs-7 {% if trip.status == 'COMPLETED' %}bg-secondary{% elif trip.status == 'ONGOING' %}bg-success{% else %}bg-primary{% endif %}">
+                                {{ trip.get_status_display }}
+                            </span>
+                        </div>
+                        
+                        <div class="card-body p-4 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h5 class="fw-bold mb-0 text-truncate" style="max-width: 80%;">{{ trip.name }}</h5>
+                                    <span class="text-primary fw-semibold">{{ trip.currency }} {{ trip.budget }}</span>
+                                </div>
+                                <p class="text-secondary small mb-3">
+                                    <i class="bi bi-geo-alt-fill text-danger me-1"></i> {{ trip.destination }}
+                                </p>
+                                
+                                <p class="card-text text-secondary text-truncate mb-3">{{ trip.description|default:"No description provided." }}</p>
+                            </div>
+                            
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center text-muted small mb-3">
+                                    <span>
+                                        <i class="bi bi-calendar3 me-1"></i> {{ trip.start_date|date:"M d" }} - {{ trip.end_date|date:"M d, Y" }}
+                                    </span>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <a href="{% url 'trip_detail' trip.pk %}" class="btn btn-outline-primary flex-grow-1">View Trip</a>
+                                    {% if trip.created_by == user %}
+                                        <a href="{% url 'trip_edit' trip.pk %}" class="btn btn-outline-secondary px-2.5" title="Edit Trip"><i class="bi bi-pencil"></i></a>
+                                        <a href="{% url 'trip_delete' trip.pk %}" class="btn btn-outline-danger px-2.5" title="Delete Trip"><i class="bi bi-trash"></i></a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card card-flat shadow-sm text-center py-5 px-4 my-5">
+            <div class="card-body">
+                <i class="bi bi-compass text-secondary display-1 mb-4"></i>
+                <h3 class="fw-bold">No trips found</h3>
+                <p class="text-secondary mb-4">You are not a member of any trips yet. Create one to get started!</p>
+                <a href="{% url 'trip_create' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-2"></i> Create Your First Trip
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

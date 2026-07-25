@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 fw-bold mb-1">My Account</h1>
+                    <p class="text-secondary mb-0">Manage your profile information and security settings</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Profile Card -->
+        <div class="col-lg-4 mb-4">
+            <div class="card card-flat shadow-sm text-center p-4">
+                <div class="mb-3 d-flex justify-content-center">
+                    {% if user.profile_photo %}
+                        <img src="{{ user.profile_photo.url }}" class="rounded-circle border" style="width: 120px; height: 120px; object-fit: cover;" alt="{{ user.get_full_name }}">
+                    {% else %}
+                        <div class="rounded-circle bg-primary-light text-primary d-flex align-items-center justify-content-center border" style="width: 120px; height: 120px; font-size: 3rem; font-weight: 600;">
+                            {{ user.email|slice:":1"|upper }}
+                        </div>
+                    {% endif %}
+                </div>
+                <h4 class="fw-bold mb-1">{{ user.get_full_name|default:user.username }}</h4>
+                <p class="text-secondary mb-3">@{{ user.username }}</p>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'profile_edit' %}" class="btn btn-primary d-flex align-items-center justify-content-center gap-2">
+                        <i class="bi bi-pencil-square"></i> Edit Profile
+                    </a>
+                    <a href="{% url 'password_change' %}" class="btn btn-outline-primary d-flex align-items-center justify-content-center gap-2">
+                        <i class="bi bi-key"></i> Change Password
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Account Details Card -->
+        <div class="col-lg-8">
+            <div class="card card-flat shadow-sm mb-4">
+                <div class="card-header-clean">
+                    <h5 class="mb-0 fw-bold">Personal Information</h5>
+                </div>
+                <div class="card-body-clean">
+                    <div class="row mb-4">
+                        <div class="col-sm-3 text-secondary fw-semibold">First Name</div>
+                        <div class="col-sm-9 text-primary">{{ user.first_name|default:"Not specified" }}</div>
+                    </div>
+                    <hr class="text-secondary-50 opacity-10">
+                    <div class="row mb-4">
+                        <div class="col-sm-3 text-secondary fw-semibold">Last Name</div>
+                        <div class="col-sm-9 text-primary">{{ user.last_name|default:"Not specified" }}</div>
+                    </div>
+                    <hr class="text-secondary-50 opacity-10">
+                    <div class="row mb-4">
+                        <div class="col-sm-3 text-secondary fw-semibold">Email Address</div>
+                        <div class="col-sm-9 text-primary">{{ user.email }}</div>
+                    </div>
+                    <hr class="text-secondary-50 opacity-10">
+                    <div class="row mb-4">
+                        <div class="col-sm-3 text-secondary fw-semibold">Phone Number</div>
+                        <div class="col-sm-9 text-primary">{{ user.phone|default:"Not specified" }}</div>
+                    </div>
+                    <hr class="text-secondary-50 opacity-10">
+                    <div class="row mb-0">
+                        <div class="col-sm-3 text-secondary fw-semibold">Joined SplitTrip</div>
+                        <div class="col-sm-9 text-primary">{{ user.date_joined|date:"F d, Y" }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
