@@ -33,6 +33,7 @@ class ExpenseCreateView(TripAccessMixin, CreateView):
         context = super().get_context_data(**kwargs)
         trip = get_object_or_404(Trip, pk=self.kwargs['trip_id'])
         context['trip'] = trip
+        context['members'] = trip.members.all()
         # Provide categories for datalist autocomplete
         context['existing_categories'] = ExpenseCategory.objects.filter(
             Q(trip=trip) | Q(trip__isnull=True)
@@ -45,32 +46,42 @@ class ExpenseCreateView(TripAccessMixin, CreateView):
     def form_valid(self, form):
         trip = get_object_or_404(Trip, pk=self.kwargs['trip_id'])
         form.instance.trip = trip
-        
+
         category_name = form.cleaned_data.get('category_name').strip()
-        
-        with transaction.atomic():
-            # Smart Categories: check global first, then trip specific
-            category = ExpenseCategory.objects.filter(
-                Q(trip=trip) | Q(trip__isnull=True),
-                name__iexact=category_name
-            ).first()
-            
-            if not category:
-                category = ExpenseCategory.objects.create(trip=trip, name=category_name)
-                
-            form.instance.category = category
-            
-            try:
+
+        try:
+            with transaction.atomic():
+                # Smart Categories: check global first, then trip specific
+                category = ExpenseCategory.objects.filter(
+                    Q(trip=trip) | Q(trip__isnull=True),
+                    name__iexact=category_name
+                ).first()
+
+                if not category:
+                    category = ExpenseCategory.objects.create(trip=trip, name=category_name)
+
+                form.instance.category = category
+
                 # Save expense
                 expense = form.save()
-                # Run deduction logic
+
+                # Set split_among members (M2M — must be set after save)
+                split_ids = self.request.POST.getlist('split_member_ids')
+                if split_ids:
+                    expense.split_among.set(split_ids)
+                else:
+                    expense.split_among.clear()
+
+                # Run deduction logic (may raise ValidationError)
                 process_expense_deduction(expense)
-                messages.success(self.request, f"Expense '{expense.title}' recorded and deducted from wallets!")
-                return redirect(self.get_success_url())
-            except ValidationError as e:
-                # If wallets don't have enough money, abort and show error
-                form.add_error(None, e.message)
-                return self.form_invalid(form)
+
+        except ValidationError as e:
+            # atomic() auto-rolls back; form_invalid is called in a clean transaction
+            form.add_error(None, e.message)
+            return self.form_invalid(form)
+
+        messages.success(self.request, f"Expense '{expense.title}' recorded and deducted from wallets!")
+        return redirect(self.get_success_url())
 
 class ExpenseUpdateView(TripAccessMixin, UpdateView):
     model = Expense
@@ -85,6 +96,7 @@ class ExpenseUpdateView(TripAccessMixin, UpdateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['trip'] = self.object.trip
+        context['members'] = self.object.trip.members.all()
         context['existing_categories'] = ExpenseCategory.objects.filter(
             Q(trip=self.object.trip) | Q(trip__isnull=True)
         ).values_list('name', flat=True).distinct()
@@ -96,32 +108,41 @@ class ExpenseUpdateView(TripAccessMixin, UpdateView):
     def form_valid(self, form):
         trip = self.object.trip
         category_name = form.cleaned_data.get('category_name').strip()
-        
-        with transaction.atomic():
-            # Revert old wallet deductions
-            revert_expense_deduction(self.object)
-            
-            # Find/create category
-            category = ExpenseCategory.objects.filter(
-                Q(trip=trip) | Q(trip__isnull=True),
-                name__iexact=category_name
-            ).first()
-            if not category:
-                category = ExpenseCategory.objects.create(trip=trip, name=category_name)
-                
-            form.instance.category = category
-            
-            try:
+
+        try:
+            with transaction.atomic():
+                # Revert old wallet deductions before re-applying
+                revert_expense_deduction(self.object)
+
+                # Find/create category
+                category = ExpenseCategory.objects.filter(
+                    Q(trip=trip) | Q(trip__isnull=True),
+                    name__iexact=category_name
+                ).first()
+                if not category:
+                    category = ExpenseCategory.objects.create(trip=trip, name=category_name)
+
+                form.instance.category = category
+
                 expense = form.save()
-                # Apply new wallet deductions
+
+                # Update split_among members
+                split_ids = self.request.POST.getlist('split_member_ids')
+                if split_ids:
+                    expense.split_among.set(split_ids)
+                else:
+                    expense.split_among.clear()
+
+                # Apply new wallet deductions (may raise ValidationError)
                 process_expense_deduction(expense)
-                messages.success(self.request, "Expense updated successfully!")
-                return redirect(self.get_success_url())
-            except ValidationError as e:
-                # Add validation error and fail transaction
-                form.add_error(None, e.message)
-                transaction.set_rollback(True)
-                return self.form_invalid(form)
+
+        except ValidationError as e:
+            # atomic() auto-rolls back; form_invalid is called in a clean transaction
+            form.add_error(None, e.message)
+            return self.form_invalid(form)
+
+        messages.success(self.request, "Expense updated successfully!")
+        return redirect(self.get_success_url())
 
 class ExpenseDeleteView(TripAccessMixin, DeleteView):
     model = Expense
@@ -150,6 +171,9 @@ class ExpenseDetailView(TripAccessMixin, DetailView):
         context['trip'] = self.object.trip
         context['deductions'] = self.object.deductions.all().select_related('wallet__trip_member')
         context['attachments'] = self.object.attachments.all()
+        # Split members: explicit selection or all trip members
+        context['split_members'] = self.object.get_split_members()
+        context['is_split_all'] = not self.object.split_among.exists()
         return context
 
 class CategoryListView(TripAccessMixin, ListView):
@@ -188,7 +212,7 @@ class CategoryListView(TripAccessMixin, ListView):
         context['category_stats'] = stats_list
         return context
 
-class SettlementMarkPaidView(LoginRequiredMixin, TripAdminMixin, View):
+class SettlementMarkPaidView(LoginRequiredMixin, TripAccessMixin, View):
     def post(self, request, trip_id, pk):
         settlement = get_object_or_404(Settlement, pk=pk, trip_id=trip_id)
         settlement.status = 'PAID'

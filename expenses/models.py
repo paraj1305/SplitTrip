@@ -33,7 +33,21 @@ class Expense(models.Model):
         choices=PAYMENT_SOURCE_CHOICES,
         default='WALLET'
     )
+    # Members this expense is split among. If empty → split among all trip members.
+    split_among = models.ManyToManyField(
+        TripMember,
+        related_name='split_expenses',
+        blank=True,
+        help_text='Leave empty to split equally among all trip members.'
+    )
     created_at = models.DateTimeField(auto_now_add=True)
+
+    def get_split_members(self):
+        """Returns members this expense is split among. Falls back to all trip members."""
+        members = self.split_among.all()
+        if members.exists():
+            return members
+        return self.trip.members.all()
 
     def __str__(self):
         return f"{self.title} - {self.amount} in {self.trip.name}"

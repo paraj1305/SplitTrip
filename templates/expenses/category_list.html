@@ -24,8 +24,7 @@
                     <table class="table table-clean mb-0">
                         <thead>
                             <tr>
-                                <th>Category Name</th>
-                                <th>Expense Count</th>
+                                <th>Category</th>
                                 <th>Total Amount</th>
                                 <th style="width: 30%;">% of Budget</th>
                             </tr>
@@ -33,10 +32,10 @@
                         <tbody>
                             {% for stat in category_stats %}
                                 <tr>
-                                    <td class="fw-semibold">
-                                        <i class="bi bi-tag-fill text-secondary me-2"></i> {{ stat.category.name }}
+                                    <td>
+                                        <span class="fw-semibold d-block"><i class="bi bi-tag-fill text-secondary me-2"></i>{{ stat.category.name }}</span>
+                                        <span class="text-secondary" style="font-size:0.8rem;">{{ stat.count }} expense{{ stat.count|pluralize }}</span>
                                     </td>
-                                    <td>{{ stat.count }}</td>
                                     <td class="fw-bold text-primary">{{ trip.currency }} {{ stat.amount }}</td>
                                     <td>
                                         <div class="d-flex align-items-center gap-2">

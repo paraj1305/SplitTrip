@@ -62,6 +62,28 @@
                 </div>
             </div>
 
+            <!-- Split Among Members Card -->
+            <div class="card card-flat shadow-sm mb-4">
+                <div class="card-header-clean d-flex align-items-center gap-2">
+                    <i class="bi bi-people-fill text-primary"></i>
+                    <h6 class="mb-0 fw-bold">Split Among</h6>
+                    {% if is_split_all %}
+                        <span class="badge bg-primary-light text-primary ms-auto px-2 py-1" style="font-size:0.75rem;">All Members</span>
+                    {% else %}
+                        <span class="badge bg-warning-light text-warning-dark ms-auto px-2 py-1" style="font-size:0.75rem;">{{ split_members|length }} of {{ trip.members.count }} Members</span>
+                    {% endif %}
+                </div>
+                <div class="card-body-clean px-3 py-2">
+                    <div class="d-flex flex-wrap gap-2 py-2">
+                        {% for member in split_members %}
+                            <span class="badge bg-light text-dark border fw-semibold px-3 py-2" style="font-size: 0.82rem;">
+                                <i class="bi bi-person-fill me-1 text-primary"></i>{{ member.name }}
+                            </span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
             <!-- Payment Source Details -->
             {% if expense.payment_source == 'OUT_OF_POCKET' %}
                 <div class="card card-flat shadow-sm border-warning mb-4">
@@ -80,13 +102,13 @@
                                 <span class="fw-bold text-success">+ {{ trip.currency }} {{ expense.amount }}</span>
                             </div>
                             <div class="d-flex justify-content-between mb-2">
-                                <span class="text-secondary small">Trip Member count</span>
-                                <span class="fw-semibold">{{ trip.members.count }} members</span>
+                                <span class="text-secondary small">Split Among</span>
+                                <span class="fw-semibold">{{ split_members|length }} member{{ split_members|length|pluralize }}</span>
                             </div>
                             <hr class="my-2">
                             <div class="d-flex justify-content-between">
                                 <span class="text-secondary small">Equal Share (Cost per person)</span>
-                                <span class="fw-bold text-primary">{{ trip.currency }} {{ expense.amount|stringformat:".2f" }} / {{ trip.members.count }}</span>
+                                <span class="fw-bold text-primary">{{ trip.currency }} {{ expense.amount }} ÷ {{ split_members|length }}</span>
                             </div>
                         </div>
                     </div>

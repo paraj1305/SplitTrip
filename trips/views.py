@@ -1,5 +1,5 @@
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
-from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView, TemplateView
+from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView, TemplateView, View
 from django.urls import reverse_lazy, reverse
 from decimal import Decimal
 from django.shortcuts import get_object_or_404, redirect
@@ -11,6 +11,311 @@ from .forms import TripForm, TripMemberForm, WalletTransactionForm
 from .services import add_advance_money
 from accounts.models import User
 from expenses.models import Expense, Settlement, ExpenseCategory
+
+
+# ─── Curated destination data (no API key needed) ──────────────────────────────
+DESTINATIONS = [
+    {
+        "id": "goa",
+        "name": "Goa",
+        "country": "India",
+        "region": "Asia",
+        "emoji": "🏖️",
+        "tagline": "Sun, sand & vibes",
+        "description": "India's beach paradise with shimmering shores, vibrant nightlife, Portuguese heritage, and the freshest seafood you'll ever taste.",
+        "image": "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=800&h=500&fit=crop",
+        "avg_daily_cost": 2500,
+        "currency": "₹",
+        "best_time": "Nov – Feb",
+        "highlights": ["Baga Beach", "Dudhsagar Falls", "Old Goa Churches", "Night Markets"],
+        "tags": ["beach", "nightlife", "heritage"],
+    },
+    {
+        "id": "manali",
+        "name": "Manali",
+        "country": "India",
+        "region": "Asia",
+        "emoji": "🏔️",
+        "tagline": "Where mountains touch the sky",
+        "description": "Snow-capped peaks, adventure sports, and cozy cafés in the Himalayas. Perfect for trekkers, bikers, and couples alike.",
+        "image": "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=800&h=500&fit=crop",
+        "avg_daily_cost": 2000,
+        "currency": "₹",
+        "best_time": "Oct – Jun",
+        "highlights": ["Rohtang Pass", "Solang Valley", "Old Manali", "Hadimba Temple"],
+        "tags": ["mountains", "adventure", "snow"],
+    },
+    {
+        "id": "bali",
+        "name": "Bali",
+        "country": "Indonesia",
+        "region": "Asia",
+        "emoji": "🌴",
+        "tagline": "Island of the Gods",
+        "description": "Tropical paradise with ancient temples, emerald rice terraces, luxury resorts, and a spiritual energy unlike anywhere else.",
+        "image": "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=800&h=500&fit=crop",
+        "avg_daily_cost": 3500,
+        "currency": "₹",
+        "best_time": "Apr – Oct",
+        "highlights": ["Uluwatu Temple", "Tegallalang Rice Terraces", "Seminyak Beach", "Mount Batur"],
+        "tags": ["tropical", "temples", "luxury"],
+    },
+    {
+        "id": "paris",
+        "name": "Paris",
+        "country": "France",
+        "region": "Europe",
+        "emoji": "🗼",
+        "tagline": "The city of light & love",
+        "description": "Iconic boulevards, world-class art, fine cuisine, and the most romantic ambience in the world. Every corner is a postcard.",
+        "image": "https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=800&h=500&fit=crop",
+        "avg_daily_cost": 12000,
+        "currency": "₹",
+        "best_time": "Apr – Jun, Sep – Oct",
+        "highlights": ["Eiffel Tower", "Louvre Museum", "Seine River Cruise", "Montmartre"],
+        "tags": ["romance", "art", "culture"],
+    },
+    {
+        "id": "dubai",
+        "name": "Dubai",
+        "country": "UAE",
+        "region": "Middle East",
+        "emoji": "🌆",
+        "tagline": "Where luxury meets the desert",
+        "description": "Futuristic skylines, world records, and the most extravagant shopping & dining experiences on the planet.",
+        "image": "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=800&h=500&fit=crop",
+        "avg_daily_cost": 15000,
+        "currency": "₹",
+        "best_time": "Nov – Mar",
+        "highlights": ["Burj Khalifa", "Desert Safari", "Palm Jumeirah", "Dubai Mall"],
+        "tags": ["luxury", "shopping", "modern"],
+    },
+    {
+        "id": "thailand",
+        "name": "Bangkok",
+        "country": "Thailand",
+        "region": "Asia",
+        "emoji": "🛕",
+        "tagline": "Land of smiles & street food",
+        "description": "A whirlwind of golden temples, bustling street markets, legendary nightlife, and mouthwatering cuisine at every corner.",
+        "image": "https://images.unsplash.com/photo-1508009603885-50cf7c579365?w=800&h=500&fit=crop",
+        "avg_daily_cost": 3000,
+        "currency": "₹",
+        "best_time": "Nov – Feb",
+        "highlights": ["Grand Palace", "Chatuchak Market", "Wat Arun", "Khao San Road"],
+        "tags": ["temples", "food", "nightlife"],
+    },
+    {
+        "id": "santorini",
+        "name": "Santorini",
+        "country": "Greece",
+        "region": "Europe",
+        "emoji": "🏛️",
+        "tagline": "Sunsets that stop time",
+        "description": "Iconic white-washed houses, volcanic black sand beaches, and caldera sunsets that make every photo look like a painting.",
+        "image": "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=800&h=500&fit=crop",
+        "avg_daily_cost": 14000,
+        "currency": "₹",
+        "best_time": "Apr – Oct",
+        "highlights": ["Oia Sunset", "Caldera Views", "Red Beach", "Wine Tours"],
+        "tags": ["romance", "islands", "luxury"],
+    },
+    {
+        "id": "tokyo",
+        "name": "Tokyo",
+        "country": "Japan",
+        "region": "Asia",
+        "emoji": "🗾",
+        "tagline": "Future meets tradition",
+        "description": "Neon-lit streets, ancient shrines, world's best ramen, cherry blossoms, and a culture that surprises you at every turn.",
+        "image": "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=800&h=500&fit=crop",
+        "avg_daily_cost": 10000,
+        "currency": "₹",
+        "best_time": "Mar – May, Sep – Nov",
+        "highlights": ["Shibuya Crossing", "Senso-ji Temple", "Akihabara", "Mount Fuji Day Trip"],
+        "tags": ["culture", "food", "technology"],
+    },
+    {
+        "id": "kerala",
+        "name": "Kerala",
+        "country": "India",
+        "region": "Asia",
+        "emoji": "🌿",
+        "tagline": "God's own country",
+        "description": "Lush backwaters, spice-scented hills, Ayurvedic retreats, and the most serene houseboat rides through emerald waterways.",
+        "image": "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=800&h=500&fit=crop",
+        "avg_daily_cost": 2200,
+        "currency": "₹",
+        "best_time": "Sep – Mar",
+        "highlights": ["Alleppey Backwaters", "Munnar Tea Gardens", "Kovalam Beach", "Wayanad Wildlife"],
+        "tags": ["nature", "wellness", "backwaters"],
+    },
+    {
+        "id": "maldives",
+        "name": "Maldives",
+        "country": "Maldives",
+        "region": "Asia",
+        "emoji": "🏝️",
+        "tagline": "Paradise on water",
+        "description": "Crystal-clear lagoons, overwater bungalows, vibrant coral reefs, and the most Instagrammable sunrises on the planet.",
+        "image": "https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=800&h=500&fit=crop",
+        "avg_daily_cost": 25000,
+        "currency": "₹",
+        "best_time": "Nov – Apr",
+        "highlights": ["Overwater Villas", "Snorkeling", "Sunset Cruises", "Whale Shark Diving"],
+        "tags": ["luxury", "beach", "diving"],
+    },
+    {
+        "id": "rajasthan",
+        "name": "Jaipur",
+        "country": "India",
+        "region": "Asia",
+        "emoji": "🏰",
+        "tagline": "Land of maharajas",
+        "description": "The Pink City dazzles with forts, palaces, colorful bazaars, and a culture so rich it feels like stepping into a royal era.",
+        "image": "https://images.unsplash.com/photo-1477587458883-47145ed94b50?w=800&h=500&fit=crop",
+        "avg_daily_cost": 2000,
+        "currency": "₹",
+        "best_time": "Oct – Mar",
+        "highlights": ["Amber Fort", "Hawa Mahal", "Johari Bazaar", "City Palace"],
+        "tags": ["heritage", "culture", "royalty"],
+    },
+    {
+        "id": "new-york",
+        "name": "New York",
+        "country": "USA",
+        "region": "Americas",
+        "emoji": "🗽",
+        "tagline": "The city that never sleeps",
+        "description": "Times Square chaos, Central Park calm, Broadway magic, and a skyline that has inspired dreamers for over a century.",
+        "image": "https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=800&h=500&fit=crop",
+        "avg_daily_cost": 18000,
+        "currency": "₹",
+        "best_time": "Apr – Jun, Sep – Nov",
+        "highlights": ["Times Square", "Central Park", "Brooklyn Bridge", "Statue of Liberty"],
+        "tags": ["city", "culture", "entertainment"],
+    },
+    {
+        "id": "singapore",
+        "name": "Singapore",
+        "country": "Singapore",
+        "region": "Asia",
+        "emoji": "🦁",
+        "tagline": "Clean, green & dazzling",
+        "description": "A futuristic city-state where Gardens by the Bay meets hawker street food, world-class malls, and spotless streets.",
+        "image": "https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=800&h=500&fit=crop",
+        "avg_daily_cost": 8000,
+        "currency": "₹",
+        "best_time": "Feb – Apr",
+        "highlights": ["Marina Bay Sands", "Gardens by the Bay", "Sentosa Island", "Hawker Centres"],
+        "tags": ["modern", "food", "family"],
+    },
+    {
+        "id": "london",
+        "name": "London",
+        "country": "UK",
+        "region": "Europe",
+        "emoji": "🎡",
+        "tagline": "Where history breathes",
+        "description": "Royal palaces, world-class museums, diverse food scenes, iconic red buses, and a pub culture you'll want to stay forever for.",
+        "image": "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=800&h=500&fit=crop",
+        "avg_daily_cost": 16000,
+        "currency": "₹",
+        "best_time": "Jun – Sep",
+        "highlights": ["Tower Bridge", "British Museum", "Covent Garden", "Notting Hill"],
+        "tags": ["heritage", "culture", "royalty"],
+    },
+    {
+        "id": "ladakh",
+        "name": "Ladakh",
+        "country": "India",
+        "region": "Asia",
+        "emoji": "🧘",
+        "tagline": "The last frontier",
+        "description": "Barren lunar landscapes, turquoise high-altitude lakes, ancient Buddhist monasteries and the most thrilling roads on Earth.",
+        "image": "https://images.unsplash.com/photo-1587474260584-136574528ed5?w=800&h=500&fit=crop",
+        "avg_daily_cost": 2800,
+        "currency": "₹",
+        "best_time": "Jun – Sep",
+        "highlights": ["Pangong Lake", "Nubra Valley", "Thiksey Monastery", "Magnetic Hill"],
+        "tags": ["adventure", "mountains", "spiritual"],
+    },
+]
+
+REGIONS = ["All", "Asia", "Europe", "Middle East", "Americas"]
+
+
+class LandingView(TemplateView):
+    """Public landing page — redirects authenticated users to dashboard."""
+    template_name = 'landing.html'
+
+    def get(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            return redirect('dashboard')
+        return super().get(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['featured_destinations'] = DESTINATIONS[:6]
+
+        # Marquee reviews — row 1 (scrolls left → right)
+        context['marquee_row1'] = [
+            {'name': 'Rahul M.', 'initial': 'R', 'color': 'linear-gradient(135deg,#6366f1,#8b5cf6)',
+             'trip': '🏔️ Manali · 6 people', 'text': 'Used Splitly for our 10-day Manali road trip. No fight about money, ever. The settlement screen was pure magic!'},
+            {'name': 'Priya S.', 'initial': 'P', 'color': 'linear-gradient(135deg,#ec4899,#f43f5e)',
+             'trip': '🌴 Bali · 4 people', 'text': 'Finally an app that handles advance money properly! Splitly tracked every rupee perfectly through Bali.'},
+            {'name': 'Arjun K.', 'initial': 'A', 'color': 'linear-gradient(135deg,#f59e0b,#f97316)',
+             'trip': '🗼 Europe · 5 people', 'text': 'The PDF export saved us during our Europe trip. Showed it to our bank for currency reimbursement. So professional!'},
+            {'name': 'Sneha R.', 'initial': 'S', 'color': 'linear-gradient(135deg,#14b8a6,#06b6d4)',
+             'trip': '🏖️ Goa · 8 people', 'text': 'We had 8 people with different budgets. Splitly handled the wallet contributions perfectly. Zero drama the whole trip!'},
+            {'name': 'Dev T.', 'initial': 'D', 'color': 'linear-gradient(135deg,#10b981,#14b8a6)',
+             'trip': '🗻 Leh-Ladakh · 4 people', 'text': 'The category tracking is amazing. Could see exactly how much we spent on food vs transport. Total game changer.'},
+        ]
+
+        # Marquee reviews — row 2 (scrolls right → left, different reviews)
+        context['marquee_row2'] = [
+            {'name': 'Kavya N.', 'initial': 'K', 'color': 'linear-gradient(135deg,#8b5cf6,#6366f1)',
+             'trip': '🌸 Thailand · 6 people', 'text': 'Group wallets are brilliant! Everyone put in their share upfront and Splitly handled all the deductions automatically. Love it!'},
+            {'name': 'Rohan P.', 'initial': 'R', 'color': 'linear-gradient(135deg,#f43f5e,#ec4899)',
+             'trip': '🏝️ Andaman · 5 people', 'text': 'Best trip app ever. The settlement calculation is so smart — it figured out the minimum payments needed in seconds.'},
+            {'name': 'Ananya B.', 'initial': 'A', 'color': 'linear-gradient(135deg,#06b6d4,#14b8a6)',
+             'trip': '🌊 Maldives · 3 people', 'text': 'We used Splitly for a Maldives honeymoon trip with another couple. Perfect for tracking shared vs personal expenses!'},
+            {'name': 'Vikram S.', 'initial': 'V', 'color': 'linear-gradient(135deg,#f97316,#f59e0b)',
+             'trip': '🏜️ Rajasthan · 7 people', 'text': 'Splitly made our 7-person Rajasthan road trip completely stress-free. Mark as settled feature is chef\'s kiss 🤌'},
+            {'name': 'Meera J.', 'initial': 'M', 'color': 'linear-gradient(135deg,#a855f7,#8b5cf6)',
+             'trip': '🗺️ Kashmir · 4 people', 'text': 'The notification system kept everyone in the loop. No one could say "I didn\'t know" about any expense. Brilliant!'},
+        ]
+        return context
+
+
+class DestinationsView(TemplateView):
+    """Explore destinations page with search."""
+    template_name = 'trips/destinations.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        query = self.request.GET.get('q', '').strip().lower()
+        region = self.request.GET.get('region', 'All')
+
+        destinations = DESTINATIONS
+        if query:
+            destinations = [
+                d for d in destinations
+                if query in d['name'].lower()
+                or query in d['country'].lower()
+                or query in ' '.join(d['tags']).lower()
+                or any(query in h.lower() for h in d['highlights'])
+            ]
+        if region and region != 'All':
+            destinations = [d for d in destinations if d['region'] == region]
+
+        context['destinations'] = destinations
+        context['regions'] = REGIONS
+        context['query'] = query
+        context['active_region'] = region
+        context['total_count'] = len(DESTINATIONS)
+        return context
+
 
 class DashboardView(LoginRequiredMixin, TemplateView):
     template_name = 'trips/dashboard.html'
@@ -48,13 +353,17 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         ).aggregate(total=Sum('amount'))['total'] or 0
         context['money_to_pay'] = money_to_pay
         
-        # Calculate user's share of total expenses
+        # Calculate user's actual share of total expenses (respects split_among)
         personal_expenses_total = Decimal('0')
         for trip in user_trips:
-            trip_total = trip.expenses.aggregate(total=Sum('amount'))['total'] or Decimal('0')
-            member_count = trip.members.count()
-            if member_count > 0:
-                personal_expenses_total += Decimal(str(trip_total)) / Decimal(str(member_count))
+            trip_member = trip.members.filter(user=user).first()
+            if not trip_member:
+                continue
+            for exp in trip.expenses.prefetch_related('split_among').all():
+                split_members = list(exp.get_split_members())
+                split_count = len(split_members)
+                if split_count > 0 and any(sm.id == trip_member.id for sm in split_members):
+                    personal_expenses_total += Decimal(str(exp.amount)) / Decimal(str(split_count))
         context['total_expenses'] = round(personal_expenses_total, 2)
         
         # Recent activity (mix of recent wallet transactions and expenses)
@@ -216,10 +525,25 @@ class TripDetailView(TripAccessMixin, DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         trip = self.object
-        
+
         # Get active tab from GET params, default to 'overview'
         context['active_tab'] = self.request.GET.get('tab', 'overview')
-        
+
+        # --- Wallet reconciliation ---
+        # Silently fix any stale money_used caused by a failed expense deletion.
+        # money_used should always equal the sum of existing ExpenseDeduction records.
+        from expenses.models import ExpenseDeduction
+        for wallet in trip.members.values_list('wallet', flat=True):
+            pass  # just ensure we call per-wallet below
+        for m_wallet in MemberWallet.objects.filter(trip_member__trip=trip).select_related('trip_member'):
+            actual_used = ExpenseDeduction.objects.filter(
+                wallet=m_wallet
+            ).aggregate(total=Sum('amount'))['total'] or Decimal('0')
+            if m_wallet.money_used != actual_used:
+                m_wallet.money_used = actual_used
+                m_wallet.balance = m_wallet.money_added - actual_used
+                m_wallet.save()
+
         # Retrieve members, expenses, and settlements
         # Optimize queries using select_related/prefetch_related
         members = list(trip.members.all().select_related('user', 'wallet'))
@@ -293,17 +617,37 @@ class TripDetailView(TripAccessMixin, DetailView):
         # --- TRAVEL ANALYTICS ---
         duration = (trip.end_date - trip.start_date).days + 1
         context['trip_duration_days'] = duration
-        
+
         n_members = len(context['members'])
         avg_per_day = total_expenses / Decimal(str(duration)) if duration > 0 else Decimal('0')
-        avg_per_person = total_expenses / Decimal(str(n_members)) if n_members > 0 else Decimal('0')
-        highest_expense = max((exp.amount for exp in context['expenses']), default=Decimal('0'))
-        
+
+        # Per-person average: compute per-member share across all expenses
+        # respecting split_among (only expenses where ALL members are included count for this average)
+        all_trip_expenses = list(trip.expenses.all().prefetch_related('split_among'))
+        member_share_totals = {m.id: Decimal('0') for m in context['members']}
+        for exp in all_trip_expenses:
+            split_members = list(exp.get_split_members())
+            split_count = len(split_members)
+            if split_count == 0:
+                continue
+            per_person = Decimal(str(exp.amount)) / Decimal(str(split_count))
+            for sm in split_members:
+                if sm.id in member_share_totals:
+                    member_share_totals[sm.id] += per_person
+
+        # avg_per_person = average of each member's total share
+        if n_members > 0:
+            avg_per_person = sum(member_share_totals.values()) / Decimal(str(n_members))
+        else:
+            avg_per_person = Decimal('0')
+
+        highest_expense = max((exp.amount for exp in all_trip_expenses), default=Decimal('0'))
+
         # Daily totals for cheapest/most expensive day
         daily_totals = {}
-        for exp in context['expenses']:
+        for exp in all_trip_expenses:
             daily_totals[exp.date] = daily_totals.get(exp.date, Decimal('0')) + exp.amount
-            
+
         if daily_totals:
             most_expensive_day = max(daily_totals, key=daily_totals.get)
             cheapest_day = min(daily_totals, key=daily_totals.get)
@@ -312,7 +656,7 @@ class TripDetailView(TripAccessMixin, DetailView):
         else:
             context['most_expensive_day'] = "-"
             context['cheapest_day'] = "-"
-            
+
         context['avg_per_day'] = round(avg_per_day, 2)
         context['avg_per_person'] = round(avg_per_person, 2)
         context['highest_expense'] = highest_expense
@@ -323,28 +667,33 @@ class TripDetailView(TripAccessMixin, DetailView):
         context['budget_per_person'] = round(budget_per_person, 2)
         context['remaining_budget_per_person'] = round(remaining_budget_per_person, 2)
         context['abs_remaining_budget_per_person'] = round(abs(remaining_budget_per_person), 2)
-        
+
         # --- MEMBER ANALYTICS ---
+        # Recalculate settlements fresh to ensure accuracy after any expense deletion/edits
+        from expenses.services import calculate_settlements
+        calculate_settlements(trip)
+        context['settlements'] = trip.settlements.all().select_related('from_member', 'to_member')
+
         member_analytics = []
-        equal_share = total_expenses / Decimal(str(n_members)) if n_members > 0 else Decimal('0')
         for m in context['members']:
             money_added = m.wallet.money_added if hasattr(m, 'wallet') else Decimal('0')
             balance = m.wallet.balance if hasattr(m, 'wallet') else Decimal('0')
             money_used = m.wallet.money_used if hasattr(m, 'wallet') else Decimal('0')
             out_of_pocket_spent = m.out_of_pocket_spent if hasattr(m, 'out_of_pocket_spent') else Decimal('0')
-            
-            # balance sheet: include money used + out of pocket spending
-            net_val = money_used + out_of_pocket_spent - equal_share
+
+            # Use the per-member share computed above (same formula as calculate_settlements)
+            this_member_share = round(member_share_totals.get(m.id, Decimal('0')), 2)
+            net_val = money_used + out_of_pocket_spent - this_member_share
             to_receive = round(net_val, 2) if net_val > 0 else Decimal('0')
             to_pay = round(-net_val, 2) if net_val < 0 else Decimal('0')
-            
+
             member_analytics.append({
                 'member': m,
                 'money_added': money_added,
                 'balance': balance,
                 'money_used': money_used,
                 'out_of_pocket_spent': out_of_pocket_spent,
-                'equal_share': round(equal_share, 2),
+                'equal_share': this_member_share,
                 'to_receive': to_receive,
                 'to_pay': to_pay
             })

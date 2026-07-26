@@ -1,106 +1,189 @@
-{% extends 'base.html' %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up — Splitly</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh;display:flex;overflow:hidden;background:#0f0c29}
+        h1,h2,h3{font-family:'Outfit',sans-serif;letter-spacing:-0.03em}
 
-{% block title %}Register{% endblock %}
+        /* LEFT: Visual */
+        .auth-visual{flex:0 0 44%;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:40px}
+        .auth-visual::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 20% 30%,rgba(20,184,166,.5) 0%,transparent 60%),radial-gradient(ellipse 60% 60% at 80% 80%,rgba(99,102,241,.4) 0%,transparent 60%),linear-gradient(160deg,#0a2a1f 0%,#0d1b2a 50%,#1a1040 100%)}
+        .visual-bg-img{position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1503220317375-aaad61436b1b?w=900&h=1100&fit=crop') center/cover no-repeat;opacity:.18}
+        .visual-content{position:relative;z-index:1}
+        .visual-logo{position:absolute;top:32px;left:40px;z-index:2;display:flex;align-items:center;gap:10px;text-decoration:none}
+        .visual-logo-icon{width:40px;height:40px;background:linear-gradient(135deg,#14b8a6,#6366f1);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 4px 15px rgba(20,184,166,.4)}
+        .visual-logo-text{font-family:'Outfit',sans-serif;font-weight:800;font-size:1.4rem;color:#fff;letter-spacing:-0.05em}
+        .visual-logo-text em{font-style:normal;color:#5eead4}
+        .feature-pills{display:flex;flex-direction:column;gap:10px;margin-bottom:28px}
+        .feature-pill{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.1);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:10px 16px}
+        .feature-pill .pill-icon{width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0}
+        .feature-pill .pill-text{font-size:.83rem;font-weight:600;color:rgba(255,255,255,.85)}
+        .visual-heading{font-size:clamp(1.7rem,3vw,2.6rem);font-weight:900;color:#fff;line-height:1.1;margin-bottom:14px}
+        .visual-heading span{background:linear-gradient(135deg,#5eead4,#a5b4fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+        .visual-sub{color:rgba(255,255,255,.6);font-size:.92rem;line-height:1.6}
 
-{% block content %}
-<div class="row justify-content-center align-items-center" style="min-height: 80vh; padding: 2rem 0;">
-    <div class="col-md-7">
-        <div class="card card-flat shadow-sm">
-            <div class="card-body p-5">
-                <div class="text-center mb-4">
-                    <i class="bi bi-wallet2 text-primary display-4"></i>
-                    <h2 class="mt-3 fw-bold">Create your Account</h2>
-                    <p class="text-secondary">Join SplitTrip to share and track trip expenses</p>
-                </div>
-                
-                <form method="post" enctype="multipart/form-data" novalidate>
-                    {% csrf_token %}
-                    
-                    {% if form.non_field_errors %}
-                        <div class="alert alert-danger alert-custom mb-3">
-                            {% for error in form.non_field_errors %}
-                                <div>{{ error }}</div>
-                            {% endfor %}
-                        </div>
-                    {% endif %}
-                    
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label for="{{ form.first_name.id_for_label }}" class="form-label fw-semibold">First Name</label>
-                            {{ form.first_name }}
-                            {% if form.first_name.errors %}
-                                <div class="text-danger small mt-1">{{ form.first_name.errors.0 }}</div>
-                            {% endif %}
-                        </div>
-                        <div class="col-md-6">
-                            <label for="{{ form.last_name.id_for_label }}" class="form-label fw-semibold">Last Name</label>
-                            {{ form.last_name }}
-                            {% if form.last_name.errors %}
-                                <div class="text-danger small mt-1">{{ form.last_name.errors.0 }}</div>
-                            {% endif %}
-                        </div>
-                    </div>
-                    
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label for="{{ form.username.id_for_label }}" class="form-label fw-semibold">Username</label>
-                            {{ form.username }}
-                            {% if form.username.errors %}
-                                <div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>
-                            {% endif %}
-                        </div>
-                        <div class="col-md-6">
-                            <label for="{{ form.email.id_for_label }}" class="form-label fw-semibold">Email Address</label>
-                            {{ form.email }}
-                            {% if form.email.errors %}
-                                <div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>
-                            {% endif %}
-                        </div>
-                    </div>
-                    
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label for="{{ form.phone.id_for_label }}" class="form-label fw-semibold">Phone Number</label>
-                            {{ form.phone }}
-                            {% if form.phone.errors %}
-                                <div class="text-danger small mt-1">{{ form.phone.errors.0 }}</div>
-                            {% endif %}
-                        </div>
-                        <div class="col-md-6">
-                            <label for="{{ form.profile_photo.id_for_label }}" class="form-label fw-semibold">Profile Photo</label>
-                            {{ form.profile_photo }}
-                            {% if form.profile_photo.errors %}
-                                <div class="text-danger small mt-1">{{ form.profile_photo.errors.0 }}</div>
-                            {% endif %}
-                        </div>
-                    </div>
-                    
-                    <div class="row mb-4">
-                        {% for field in form %}
-                            {% if "password" in field.name %}
-                                <div class="col-md-6 mb-3">
-                                    <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label }}</label>
-                                    <input type="{{ field.field.widget.input_type }}" name="{{ field.name }}" id="{{ field.id_for_label }}" class="form-control" placeholder="{{ field.label }}">
-                                    {% if field.help_text %}
-                                        <div class="form-text" style="font-size: 0.75rem; line-height: 1.2;">{{ field.help_text|safe }}</div>
-                                    {% endif %}
-                                    {% if field.errors %}
-                                        <div class="text-danger small mt-1">{{ field.errors.0 }}</div>
-                                    {% endif %}
-                                </div>
-                            {% endif %}
-                        {% endfor %}
-                    </div>
-                    
-                    <button type="submit" class="btn btn-primary w-100 py-2.5 mb-3">Register</button>
-                    
-                    <div class="text-center">
-                        <span class="text-secondary small">Already have an account?</span>
-                        <a href="{% url 'login' %}" class="small fw-semibold text-decoration-none">Sign In</a>
-                    </div>
-                </form>
+        /* RIGHT: Form */
+        .auth-form-panel{flex:1;display:flex;align-items:center;justify-content:center;background:#fff;padding:40px 36px;overflow-y:auto}
+        .auth-form-wrap{width:100%;max-width:440px}
+        .auth-form-wrap h2{font-size:1.9rem;font-weight:800;color:#0f172a;margin-bottom:4px}
+        .auth-sub{color:#64748b;font-size:.92rem;margin-bottom:28px}
+        .auth-sub a{color:#6366f1;font-weight:600;text-decoration:none}
+
+        .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+        .form-field{margin-bottom:14px}
+        .form-field label{display:block;font-size:.82rem;font-weight:700;color:#334155;margin-bottom:6px}
+        .form-field input{width:100%;padding:11px 14px;border:1.5px solid #e2e8f0;border-radius:10px;font-size:.9rem;font-family:inherit;color:#0f172a;outline:none;transition:all .2s;background:#f8fafc}
+        .form-field input:focus{border-color:#6366f1;background:#fff;box-shadow:0 0 0 3px rgba(99,102,241,.1)}
+        .form-field .input-wrap{position:relative}
+        .form-field .input-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:.9rem}
+        .form-field .input-wrap input{padding-left:38px}
+        .field-help{font-size:.75rem;color:#94a3b8;margin-top:5px;line-height:1.4}
+        .field-error{font-size:.78rem;color:#be123c;margin-top:4px}
+
+        .btn-auth{width:100%;padding:13px;background:linear-gradient(135deg,#14b8a6,#6366f1);color:#fff;border:none;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;box-shadow:0 6px 20px rgba(20,184,166,.35);transition:all .25s;margin-top:6px}
+        .btn-auth:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(20,184,166,.45)}
+        .alert-err{padding:12px 16px;border-radius:10px;background:#fff1f2;color:#be123c;border:1px solid #fecdd3;font-size:.88rem;margin-bottom:18px}
+
+        .file-upload-field{border:2px dashed #e2e8f0;border-radius:10px;padding:14px;text-align:center;cursor:pointer;transition:all .2s;background:#f8fafc}
+        .file-upload-field:hover{border-color:#6366f1;background:#eef2ff}
+        .file-upload-field input[type=file]{display:none}
+        .file-upload-label{font-size:.82rem;color:#64748b;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+
+        @media(max-width:768px){
+            body{flex-direction:column;overflow:auto}
+            .auth-visual{flex:0 0 200px;padding:20px;justify-content:flex-end}
+            .visual-logo{top:16px;left:20px}
+            .visual-heading{font-size:1.3rem}
+            .feature-pills{display:none}
+            .auth-form-panel{padding:28px 20px}
+            .form-row{grid-template-columns:1fr}
+        }
+    </style>
+</head>
+<body>
+<!-- LEFT -->
+<div class="auth-visual">
+    <div class="visual-bg-img"></div>
+    <a class="visual-logo" href="{% url 'home' %}">
+        <img src="{% static 'images/logo.png' %}" alt="Splitly" style="height: 48px; width: auto; object-fit: contain; filter: drop-shadow(0 2px 8px rgba(0,0,0,0.4));">
+    </a>
+    <div class="visual-content">
+        <div class="feature-pills">
+            <div class="feature-pill">
+                <div class="pill-icon">💰</div>
+                <div class="pill-text">Group wallet with advance money tracking</div>
+            </div>
+            <div class="feature-pill">
+                <div class="pill-icon">🧮</div>
+                <div class="pill-text">Smart settlement calculations — zero guesswork</div>
+            </div>
+            <div class="feature-pill">
+                <div class="pill-icon">📊</div>
+                <div class="pill-text">PDF & Excel reports for every trip</div>
             </div>
         </div>
+        <h2 class="visual-heading">
+            Your squad trips,<br><span>perfectly tracked.</span>
+        </h2>
+        <p class="visual-sub">Join thousands of travelers using Splitly to keep trips fun and finances fair.</p>
     </div>
 </div>
-{% endblock %}
+
+<!-- RIGHT -->
+<div class="auth-form-panel">
+    <div class="auth-form-wrap">
+        <h2>Create your account 🚀</h2>
+        <p class="auth-sub">Already have one? <a href="{% url 'login' %}">Log in →</a></p>
+
+        {% if form.non_field_errors %}
+            <div class="alert-err">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+
+            <div class="form-row">
+                <div class="form-field">
+                    <label for="{{ form.first_name.id_for_label }}">First Name</label>
+                    <input type="text" name="{{ form.first_name.html_name }}" id="{{ form.first_name.id_for_label }}" placeholder="Rahul" value="{{ form.first_name.value|default:'' }}">
+                    {% if form.first_name.errors %}<div class="field-error">{{ form.first_name.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="form-field">
+                    <label for="{{ form.last_name.id_for_label }}">Last Name</label>
+                    <input type="text" name="{{ form.last_name.html_name }}" id="{{ form.last_name.id_for_label }}" placeholder="Sharma" value="{{ form.last_name.value|default:'' }}">
+                    {% if form.last_name.errors %}<div class="field-error">{{ form.last_name.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+
+            <div class="form-field">
+                <label for="{{ form.email.id_for_label }}">Email Address</label>
+                <div class="input-wrap">
+                    <i class="bi bi-envelope-fill input-icon"></i>
+                    <input type="email" name="{{ form.email.html_name }}" id="{{ form.email.id_for_label }}" placeholder="you@example.com" value="{{ form.email.value|default:'' }}">
+                </div>
+                {% if form.email.errors %}<div class="field-error">{{ form.email.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="form-row">
+                <div class="form-field">
+                    <label for="{{ form.username.id_for_label }}">Username</label>
+                    <input type="text" name="{{ form.username.html_name }}" id="{{ form.username.id_for_label }}" placeholder="traveler123" value="{{ form.username.value|default:'' }}">
+                    {% if form.username.errors %}<div class="field-error">{{ form.username.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="form-field">
+                    <label for="{{ form.phone.id_for_label }}">Phone</label>
+                    <input type="text" name="{{ form.phone.html_name }}" id="{{ form.phone.id_for_label }}" placeholder="+91 98765 43210" value="{{ form.phone.value|default:'' }}">
+                    {% if form.phone.errors %}<div class="field-error">{{ form.phone.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+
+            <div class="form-row">
+                {% for field in form %}{% if "password" in field.name %}
+                <div class="form-field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    <div class="input-wrap">
+                        <i class="bi bi-lock-fill input-icon"></i>
+                        <input type="password" name="{{ field.name }}" id="{{ field.id_for_label }}" placeholder="{{ field.label }}">
+                    </div>
+                    {% if field.help_text %}<div class="field-help">{{ field.help_text|safe }}</div>{% endif %}
+                    {% if field.errors %}<div class="field-error">{{ field.errors.0 }}</div>{% endif %}
+                </div>
+                {% endif %}{% endfor %}
+            </div>
+
+            <div class="form-field">
+                <label>Profile Photo <span style="font-weight:400;color:#94a3b8;">(optional)</span></label>
+                <div class="file-upload-field" onclick="document.getElementById('photoInput').click()">
+                    <input type="file" name="{{ form.profile_photo.html_name }}" id="photoInput" accept="image/*">
+                    <label class="file-upload-label" for="photoInput">
+                        <i class="bi bi-camera-fill" style="color:#6366f1;"></i>
+                        <span id="photoLabel">Upload a profile photo</span>
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-auth">
+                <i class="bi bi-rocket-takeoff-fill me-2"></i> Create Account
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+document.getElementById('photoInput').addEventListener('change', function() {
+    document.getElementById('photoLabel').textContent = this.files[0] ? this.files[0].name : 'Upload a profile photo';
+});
+</script>
+</body>
+</html>

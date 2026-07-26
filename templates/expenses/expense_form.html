@@ -6,21 +6,21 @@
 <div class="container-fluid px-0">
     <div class="row justify-content-center">
         <div class="col-lg-7">
-            <div class="d-flex align-items-center gap-2 mb-4">
-                <a href="{% url 'trip_detail' trip.pk %}?tab=expenses" class="btn btn-sm btn-outline-secondary d-flex align-items-center justify-content-center px-2 py-1">
-                    <i class="bi bi-arrow-left"></i>
+            <div class="d-flex align-items-center gap-2 mb-3 mb-md-4">
+                <a href="{% url 'trip_detail' trip.pk %}?tab=expenses" class="btn btn-sm btn-outline-secondary d-flex align-items-center justify-content-center px-2.5 py-1.5">
+                    <i class="bi bi-arrow-left fs-5"></i>
                 </a>
                 <div>
-                    <h1 class="h3 fw-bold mb-0">{% if object %}Edit Expense Details{% else %}Record Expense{% endif %}</h1>
-                    <p class="text-secondary mb-0">Automatically settles and deducts from member wallets</p>
+                    <h1 class="h3 fw-extrabold mb-0 font-heading">{% if object %}Edit Expense Details{% else %}Record Expense{% endif %}</h1>
+                    <p class="text-secondary small mb-0 fw-semibold">Deducts automatically from member wallets & settlements</p>
                 </div>
             </div>
-            
-            <div class="card card-flat shadow-sm">
-                <div class="card-body p-4">
+
+            <div class="card card-flat">
+                <div class="card-body p-3.5 p-md-4">
                     <form method="post" enctype="multipart/form-data" novalidate>
                         {% csrf_token %}
-                        
+
                         {% if form.non_field_errors %}
                             <div class="alert alert-danger alert-custom mb-4">
                                 {% for error in form.non_field_errors %}
@@ -28,34 +28,34 @@
                                 {% endfor %}
                             </div>
                         {% endif %}
-                        
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <label for="{{ form.title.id_for_label }}" class="form-label fw-semibold">Expense Title</label>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-12 col-md-6">
+                                <label for="{{ form.title.id_for_label }}" class="form-label fw-bold">Expense Title</label>
                                 {{ form.title }}
                                 {% if form.title.errors %}
                                     <div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>
                                 {% endif %}
                             </div>
-                            <div class="col-md-6">
-                                <label for="{{ form.amount.id_for_label }}" class="form-label fw-semibold">Amount ({{ trip.currency }})</label>
+                            <div class="col-12 col-md-6">
+                                <label for="{{ form.amount.id_for_label }}" class="form-label fw-bold">Amount ({{ trip.currency }})</label>
                                 {{ form.amount }}
                                 {% if form.amount.errors %}
                                     <div class="text-danger small mt-1">{{ form.amount.errors.0 }}</div>
                                 {% endif %}
                             </div>
                         </div>
-                        
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <label for="{{ form.date.id_for_label }}" class="form-label fw-semibold">Date</label>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-12 col-md-6">
+                                <label for="{{ form.date.id_for_label }}" class="form-label fw-bold">Date</label>
                                 {{ form.date }}
                                 {% if form.date.errors %}
                                     <div class="text-danger small mt-1">{{ form.date.errors.0 }}</div>
                                 {% endif %}
                             </div>
-                            <div class="col-md-6">
-                                <label for="id_category_select" class="form-label fw-semibold">Category</label>
+                            <div class="col-12 col-md-6">
+                                <label for="id_category_select" class="form-label fw-bold">Category</label>
                                 {{ form.category_select }}
                                 {{ form.new_category_name }}
                                 {% if form.category_select.errors %}
@@ -66,50 +66,92 @@
                                 {% endif %}
                             </div>
                         </div>
-                        
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <label for="{{ form.paid_by.id_for_label }}" class="form-label fw-semibold">Paid By (Payer)</label>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-12 col-md-6">
+                                <label for="{{ form.paid_by.id_for_label }}" class="form-label fw-bold">Paid By (Payer)</label>
                                 {{ form.paid_by }}
                                 {% if form.paid_by.errors %}
                                     <div class="text-danger small mt-1">{{ form.paid_by.errors.0 }}</div>
                                 {% endif %}
                             </div>
-                            <div class="col-md-6">
-                                <label for="{{ form.payment_source.id_for_label }}" class="form-label fw-semibold">Payment Source</label>
+                            <div class="col-12 col-md-6">
+                                <label for="{{ form.payment_source.id_for_label }}" class="form-label fw-bold">Payment Source</label>
                                 {{ form.payment_source }}
                                 {% if form.payment_source.errors %}
                                     <div class="text-danger small mt-1">{{ form.payment_source.errors.0 }}</div>
                                 {% endif %}
                             </div>
                         </div>
-                        
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <label for="{{ form.location.id_for_label }}" class="form-label fw-semibold">Location (Optional)</label>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-12 col-md-6">
+                                <label for="{{ form.location.id_for_label }}" class="form-label fw-bold">Location (Optional)</label>
                                 {{ form.location }}
                                 {% if form.location.errors %}
                                     <div class="text-danger small mt-1">{{ form.location.errors.0 }}</div>
                                 {% endif %}
                             </div>
-                            <div class="col-md-6">
-                                <label for="{{ form.bill_image.id_for_label }}" class="form-label fw-semibold">Upload Receipt Image (Optional)</label>
+                            <div class="col-12 col-md-6">
+                                <label for="{{ form.bill_image.id_for_label }}" class="form-label fw-bold">Upload Receipt (Optional)</label>
                                 {{ form.bill_image }}
                                 {% if form.bill_image.errors %}
                                     <div class="text-danger small mt-1">{{ form.bill_image.errors.0 }}</div>
                                 {% endif %}
                             </div>
                         </div>
-                        
+
                         <div class="mb-4">
-                            <label for="{{ form.notes.id_for_label }}" class="form-label fw-semibold">Notes / Details</label>
+                            <label for="{{ form.notes.id_for_label }}" class="form-label fw-bold">Notes / Details</label>
                             {{ form.notes }}
                             {% if form.notes.errors %}
                                 <div class="text-danger small mt-1">{{ form.notes.errors.0 }}</div>
                             {% endif %}
                         </div>
-                        
-                        <div class="d-flex gap-2 justify-content-end">
+
+                        <!-- Split Among Members -->
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label class="form-label fw-bold mb-0 font-heading">
+                                    <i class="bi bi-people-fill text-primary me-1"></i> Split Among Members
+                                </label>
+                                <div class="d-flex gap-1.5">
+                                    <button type="button" class="btn btn-xs btn-outline-primary px-2 py-1" id="btnSelectAll">Select All</button>
+                                    <button type="button" class="btn btn-xs btn-outline-secondary px-2 py-1" id="btnClearAll">Clear</button>
+                                </div>
+                            </div>
+                            <p class="text-secondary small mb-2 fw-semibold">Select members sharing this expense. Default is everyone.</p>
+                            <div class="border rounded-4 p-3 bg-light bg-opacity-70" id="splitMembersList">
+                                {% for member in members %}
+                                    <div class="form-check d-flex align-items-center gap-2 py-2 border-bottom border-light">
+                                        <input
+                                            class="form-check-input split-member-cb me-1"
+                                            type="checkbox"
+                                            name="split_member_ids"
+                                            value="{{ member.pk }}"
+                                            id="split_member_{{ member.pk }}"
+                                            style="width: 20px; height: 20px;"
+                                            {% if object %}
+                                                {% if object.split_among.all %}
+                                                    {% if member in object.split_among.all %}checked{% endif %}
+                                                {% else %}
+                                                    checked
+                                                {% endif %}
+                                            {% else %}
+                                                checked
+                                            {% endif %}
+                                        >
+                                        <label class="form-check-label flex-grow-1 d-flex justify-content-between align-items-center" for="split_member_{{ member.pk }}">
+                                            <span class="fw-bold text-dark">{{ member.name }}</span>
+                                            <span class="text-muted small fw-semibold">Wallet: {{ trip.currency }} {{ member.wallet.balance }}</span>
+                                        </label>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            <p class="text-muted small mt-1.5 fw-semibold" id="splitSummary"></p>
+                        </div>
+
+                        <div class="d-flex gap-2 justify-content-end mobile-stack-buttons">
                             <a href="{% url 'trip_detail' trip.pk %}?tab=expenses" class="btn btn-outline-secondary">Cancel</a>
                             <button type="submit" class="btn btn-primary">{% if object %}Save Updates{% else %}Record Expense{% endif %}</button>
                         </div>
@@ -122,6 +164,7 @@
 
 <script>
     document.addEventListener("DOMContentLoaded", function () {
+        // Category toggle
         const categorySelect = document.getElementById("id_category_select");
         const newCategoryName = document.getElementById("id_new_category_name");
 
@@ -137,8 +180,36 @@
         }
 
         categorySelect.addEventListener("change", toggleNewCategoryInput);
-        // Run on initial load in case of validation errors
         toggleNewCategoryInput();
+
+        // Split-among helpers
+        const checkboxes = document.querySelectorAll('.split-member-cb');
+        const summary = document.getElementById('splitSummary');
+
+        function updateSummary() {
+            const checked = document.querySelectorAll('.split-member-cb:checked').length;
+            const total = checkboxes.length;
+            if (checked === total) {
+                summary.textContent = `Split equally among all ${total} members.`;
+            } else if (checked === 0) {
+                summary.textContent = '⚠️ No members selected — will default to all members.';
+            } else {
+                summary.textContent = `Split equally among ${checked} of ${total} members.`;
+            }
+        }
+
+        document.getElementById('btnSelectAll').addEventListener('click', function () {
+            checkboxes.forEach(cb => cb.checked = true);
+            updateSummary();
+        });
+
+        document.getElementById('btnClearAll').addEventListener('click', function () {
+            checkboxes.forEach(cb => cb.checked = false);
+            updateSummary();
+        });
+
+        checkboxes.forEach(cb => cb.addEventListener('change', updateSummary));
+        updateSummary();
     });
 </script>
 {% endblock %}

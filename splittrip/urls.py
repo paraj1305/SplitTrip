@@ -18,11 +18,12 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
-from trips.views import DashboardView
+from trips.views import DashboardView, LandingView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', DashboardView.as_view(), name='dashboard'),
+    path('', LandingView.as_view(), name='home'),
+    path('dashboard/', DashboardView.as_view(), name='dashboard'),
     path('accounts/', include('accounts.urls')),
     path('trips/', include('trips.urls')),
     path('trips/<int:trip_id>/expenses/', include('expenses.urls')),

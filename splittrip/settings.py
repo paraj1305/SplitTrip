@@ -132,6 +132,6 @@ AUTH_USER_MODEL = 'accounts.User'
 
 # Auth URLs redirection
 LOGIN_REDIRECT_URL = 'dashboard'
-LOGOUT_REDIRECT_URL = 'login'
+LOGOUT_REDIRECT_URL = 'home'
 LOGIN_URL = 'login'
 

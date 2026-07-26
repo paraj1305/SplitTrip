@@ -1,5 +1,6 @@
 from django import forms
 from .models import Expense, Attachment
+from trips.models import TripMember
 
 class ExpenseForm(forms.ModelForm):
     payment_source = forms.ChoiceField(
@@ -21,6 +22,14 @@ class ExpenseForm(forms.ModelForm):
             'style': 'display: none;'
         })
     )
+    # Split among: multi-select checkboxes, default all selected
+    split_among = forms.ModelMultipleChoiceField(
+        queryset=TripMember.objects.none(),
+        required=False,
+        widget=forms.CheckboxSelectMultiple(),
+        label='Split Among Members',
+        help_text='Select which members share this expense. Leave all checked to split equally among everyone.'
+    )
 
     class Meta:
         model = Expense
@@ -40,6 +49,7 @@ class ExpenseForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         if self.trip:
             self.fields['paid_by'].queryset = self.trip.members.all()
+            self.fields['split_among'].queryset = self.trip.members.all()
             
             # Populate category selection
             cats = self.trip.categories.all()
@@ -52,6 +62,17 @@ class ExpenseForm(forms.ModelForm):
             # If editing, select correct initial value
             if self.instance and self.instance.pk and self.instance.category:
                 self.fields['category_select'].initial = str(self.instance.category.pk)
+
+            # Default split_among: all members pre-selected (for new expenses)
+            if not self.instance or not self.instance.pk:
+                self.fields['split_among'].initial = self.trip.members.all()
+            else:
+                # Editing: show existing selection (if empty → means "all")
+                existing = self.instance.split_among.all()
+                if existing.exists():
+                    self.fields['split_among'].initial = existing
+                else:
+                    self.fields['split_among'].initial = self.trip.members.all()
 
     def clean(self):
         cleaned_data = super().clean()

@@ -3,6 +3,7 @@ from . import views
 
 urlpatterns = [
     path('', views.TripListView.as_view(), name='trip_list'),
+    path('explore/', views.DestinationsView.as_view(), name='destinations'),
     path('create/', views.TripCreateView.as_view(), name='trip_create'),
     path('<int:pk>/', views.TripDetailView.as_view(), name='trip_detail'),
     path('<int:pk>/edit/', views.TripUpdateView.as_view(), name='trip_edit'),
