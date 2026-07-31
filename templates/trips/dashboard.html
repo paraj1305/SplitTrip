@@ -19,65 +19,83 @@
     </div>
 
     <!-- Aggregate Stats Row -->
-    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-3.5 mb-4">
+    <style>
+        .stat-card { border-radius: 24px; border: none; position: relative; overflow: hidden; min-height: 128px; transition: transform 0.3s cubic-bezier(0.175,0.885,0.32,1.275), box-shadow 0.3s ease; cursor: default; }
+        .stat-card:hover { transform: translateY(-6px) scale(1.025); }
+        .stat-card::before { content:''; position:absolute; top:-35px; left:-35px; width:130px; height:130px; border-radius:50%; background:rgba(255,255,255,0.1); pointer-events:none; }
+        .stat-card-icon-bg { position:absolute; top:-10px; right:-10px; width:82px; height:82px; border-radius:50%; background:rgba(255,255,255,0.13); display:flex; align-items:center; justify-content:center; font-size:2rem; color:rgba(255,255,255,0.9); transition:transform 0.4s ease; }
+        .stat-card:hover .stat-card-icon-bg { transform: scale(1.15) rotate(-12deg); }
+        .stat-card-body { padding: 22px 22px 20px; position:relative; z-index:2; height:100%; display:flex; flex-direction:column; justify-content:flex-end; }
+        .stat-card-label { font-size:0.7rem; font-weight:800; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.72); margin-bottom:5px; }
+        .stat-card-value { font-family:'Outfit',sans-serif; font-size:2.2rem; font-weight:900; color:#fff; letter-spacing:-1.5px; line-height:1.05; margin-bottom:6px; }
+        .stat-card-sub { font-size:0.78rem; color:rgba(255,255,255,0.62); }
+    </style>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3 mb-4">
         <div class="col">
-            <div class="metric-card">
-                <div>
-                    <p class="metric-label">Total Trips</p>
-                    <h3 class="metric-value">{{ total_trips }}</h3>
-                    <span class="text-secondary small fw-semibold"><i class="bi bi-play-circle-fill text-primary me-1"></i>{{ ongoing_trips }} ongoing &bull; {{ upcoming_trips }} upcoming</span>
+            <div class="card border-0 h-100 stat-card shadow-sm" style="background:linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);">
+                <div class="stat-card-icon-bg">
+                    <i class="bi bi-compass"></i>
                 </div>
-                <div class="metric-icon indigo">
-                    <i class="bi bi-compass-fill"></i>
+                <div class="stat-card-body">
+                    <div class="stat-card-label">Total Trips</div>
+                    <div class="stat-card-value">{{ total_trips }}</div>
+                    <div class="stat-card-sub"><i class="bi bi-play-circle-fill me-1"></i>{{ ongoing_trips }} ongoing &bull; {{ upcoming_trips }} upcoming</div>
                 </div>
             </div>
         </div>
         <div class="col">
-            <div class="metric-card">
-                <div>
-                    <p class="metric-label">My Spent Share</p>
-                    <h3 class="metric-value text-primary">₹ {{ total_expenses }}</h3>
-                    <span class="text-secondary small fw-semibold"><i class="bi bi-calculator-fill text-primary me-1"></i>My cut across all trips</span>
+            <div class="card border-0 h-100 stat-card shadow-sm" style="background:linear-gradient(135deg, #e11d48 0%, #f43f5e 100%);">
+                <div class="stat-card-icon-bg">
+                    <i class="bi bi-pie-chart"></i>
                 </div>
-                <div class="metric-icon rose">
-                    <i class="bi bi-pie-chart-fill"></i>
-                </div>
-            </div>
-        </div>
-        <div class="col">
-            <div class="metric-card">
-                <div>
-                    <p class="metric-label">Money Paid in Advance</p>
-                    <h3 class="metric-value text-success">₹ {{ money_given }}</h3>
-                    <span class="text-secondary small fw-semibold"><i class="bi bi-wallet2 text-success me-1"></i>Deposited in wallets</span>
-                </div>
-                <div class="metric-icon emerald">
-                    <i class="bi bi-cash-stack"></i>
+                <div class="stat-card-body">
+                    <div class="stat-card-label">My Spent Share</div>
+                    <div class="stat-card-value">₹{{ total_expenses }}</div>
+                    <div class="stat-card-sub"><i class="bi bi-calculator-fill me-1"></i>My cut across all trips</div>
                 </div>
             </div>
         </div>
         <div class="col">
-            <div class="metric-card">
-                <div>
-                    <p class="metric-label">Net Settlement</p>
-                    <h3 class="metric-value {% if money_to_receive > money_to_pay %}text-success{% elif money_to_pay > money_to_receive %}text-danger{% endif %}">
-                        +₹{{ money_to_receive }} <span class="fs-6 text-muted">/</span> -₹{{ money_to_pay }}
-                    </h3>
-                    <span class="text-secondary small fw-semibold">
-                        {% if money_to_receive >= money_to_pay %}
-                            <i class="bi bi-arrow-up-circle-fill text-success me-1"></i>To Receive / To Pay
-                        {% else %}
-                            <i class="bi bi-arrow-down-circle-fill text-danger me-1"></i>To Receive / To Pay
-                        {% endif %}
-                    </span>
+            <div class="card border-0 h-100 stat-card shadow-sm" style="background:linear-gradient(135deg, #059669 0%, #10b981 100%);">
+                <div class="stat-card-icon-bg">
+                    <i class="bi bi-wallet2"></i>
                 </div>
-                <div class="metric-icon amber">
+                <div class="stat-card-body">
+                    <div class="stat-card-label">Money Paid in Advance</div>
+                    <div class="stat-card-value">₹{{ money_given }}</div>
+                    <div class="stat-card-sub"><i class="bi bi-cash-stack me-1"></i>Deposited in wallets</div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card border-0 h-100 stat-card shadow-sm" style="background:linear-gradient(135deg, #d97706 0%, #f59e0b 100%);">
+                <div class="stat-card-icon-bg">
                     <i class="bi bi-arrow-down-up"></i>
+                </div>
+                <div class="stat-card-body">
+                    <div class="stat-card-label">Net Settlement</div>
+                    <div class="stat-card-value" style="font-size:1.8rem;">
+                        {% if net_settlement > 0 %}
+                            +₹{{ abs_net_settlement|floatformat:2 }}
+                        {% elif net_settlement < 0 %}
+                            -₹{{ abs_net_settlement|floatformat:2 }}
+                        {% else %}
+                            ₹0.00
+                        {% endif %}
+                    </div>
+                    <div class="stat-card-sub">
+                        {% if net_settlement > 0 %}
+                            <i class="bi bi-arrow-up-circle-fill me-1"></i>To Receive
+                        {% elif net_settlement < 0 %}
+                            <i class="bi bi-arrow-down-circle-fill me-1"></i>To Pay
+                        {% else %}
+                            <i class="bi bi-check-circle-fill me-1"></i>Settled
+                        {% endif %}
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-
     <!-- Charts Row -->
     <div class="row mb-4">
         <!-- Monthly Expenses -->

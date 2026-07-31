@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ destination.name }} Itinerary | Splitly{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dest-hero {
+        position: relative;
+        height: 60vh;
+        min-height: 400px;
+        background-color: #000;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .dest-hero-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.6;
+    }
+    .dest-hero-content {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        color: white;
+        padding: 2rem;
+    }
+    .dest-title {
+        font-size: clamp(3rem, 5vw, 5rem);
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        letter-spacing: -1px;
+    }
+    .dest-tagline {
+        font-size: 1.2rem;
+        opacity: 0.9;
+        margin-bottom: 2rem;
+    }
+    .dest-meta-badges {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    .meta-badge {
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        padding: 8px 16px;
+        border-radius: 50px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid rgba(255,255,255,0.3);
+    }
+    
+    .itinerary-container {
+        max-width: 900px;
+        margin: -60px auto 60px;
+        position: relative;
+        z-index: 10;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        padding: 40px;
+    }
+    
+    .timeline {
+        position: relative;
+        padding-left: 30px;
+    }
+    .timeline::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: #e2e8f0;
+    }
+    .timeline-day {
+        position: relative;
+        margin-bottom: 40px;
+    }
+    .timeline-day:last-child {
+        margin-bottom: 0;
+    }
+    .timeline-marker {
+        position: absolute;
+        left: -40px;
+        top: 0;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #6366f1;
+        border: 4px solid white;
+        box-shadow: 0 0 0 2px #e2e8f0;
+    }
+    .day-number {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #6366f1;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 5px;
+    }
+    .day-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 10px;
+    }
+    .day-desc {
+        color: #64748b;
+        line-height: 1.6;
+        margin-bottom: 15px;
+    }
+    .day-activities {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    .day-activities li {
+        position: relative;
+        padding-left: 20px;
+        margin-bottom: 8px;
+        color: #475569;
+        font-size: 0.95rem;
+    }
+    .day-activities li::before {
+        content: '•';
+        position: absolute;
+        left: 0;
+        color: #6366f1;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dest-hero">
+    <img src="{{ destination.image_url }}" alt="{{ destination.name }}" class="dest-hero-img">
+    <div class="dest-hero-content">
+        <h1 class="dest-title">{{ destination.emoji }} {{ destination.name }}</h1>
+        <p class="dest-tagline">{{ destination.tagline }}</p>
+        <div class="dest-meta-badges">
+            <span class="meta-badge"><i class="bi bi-geo-alt-fill"></i> {{ destination.country }}</span>
+            <span class="meta-badge"><i class="bi bi-wallet2"></i> {{ destination.currency }}{{ destination.avg_daily_cost }}/day</span>
+            <span class="meta-badge"><i class="bi bi-cloud-sun"></i> Best: {{ destination.best_time }}</span>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="itinerary-container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold mb-0">Your AI-Generated Itinerary</h2>
+            <a href="{% url 'trip_create' %}?destination={{ destination.name|urlencode }}" class="btn btn-primary rounded-pill px-4">
+                Plan Trip Here <i class="bi bi-arrow-right ms-2"></i>
+            </a>
+        </div>
+        
+        <p class="text-muted mb-5">{{ destination.description }}</p>
+        
+        {% if destination.itinerary %}
+            <div class="timeline">
+                {% for day in destination.itinerary %}
+                <div class="timeline-day">
+                    <div class="timeline-marker"></div>
+                    <div class="day-number">Day {{ day.day }}</div>
+                    <h3 class="day-title">{{ day.title }}</h3>
+                    <p class="day-desc">{{ day.description }}</p>
+                    <ul class="day-activities">
+                        {% for activity in day.activities %}
+                        <li>{{ activity }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info rounded-3">
+                <i class="bi bi-info-circle me-2"></i> No specific itinerary is available for this destination yet.
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

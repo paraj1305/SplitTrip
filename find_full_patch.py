@@ -1,0 +1,18 @@
+import json
+import sys
+with open(r'C:\Users\Paraj\.gemini\antigravity-ide\brain\fe3e7c64-9701-458e-b439-d839c9c9c20e\.system_generated\logs\transcript_full.jsonl', 'r', encoding='utf-8') as f:
+    for line in f:
+        try:
+            data = json.loads(line)
+            if 'tool_calls' in data:
+                for tc in data['tool_calls']:
+                    args = tc.get('arguments', '')
+                    if isinstance(args, str) and '.stat-card { border-radius: 24px;' in args:
+                        args_dict = json.loads(args)
+                        if 'ReplacementContent' in args_dict:
+                            with open('d:\\pajju''s projects\\split\\recovered_dashboard_patch.txt', 'w', encoding='utf-8') as out:
+                                out.write(args_dict['ReplacementContent'])
+                            print("Wrote patch to recovered_dashboard_patch.txt")
+                            sys.exit(0)
+        except Exception as e:
+            pass

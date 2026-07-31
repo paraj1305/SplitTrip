@@ -6,8 +6,9 @@ from django.shortcuts import get_object_or_404, redirect
 from django.contrib import messages
 from django.db import transaction
 from django.db.models import Q, Sum, Count, Avg
-from .models import Trip, TripMember, MemberWallet, WalletTransaction
+from .models import Trip, TripMember, MemberWallet, WalletTransaction, Destination
 from .forms import TripForm, TripMemberForm, WalletTransactionForm
+from . import ai_service
 from .services import add_advance_money
 from accounts.models import User
 from expenses.models import Expense, Settlement, ExpenseCategory
@@ -15,6 +16,21 @@ from expenses.models import Expense, Settlement, ExpenseCategory
 
 # ─── Curated destination data (no API key needed) ──────────────────────────────
 DESTINATIONS = [
+        {
+        "id": "dubai",
+        "name": "Dubai",
+        "country": "UAE",
+        "region": "Middle East",
+        "emoji": "🌆",
+        "tagline": "Where luxury meets the desert",
+        "description": "Futuristic skylines, world records, and the most extravagant shopping & dining experiences on the planet.",
+        "image": "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=800&h=500&fit=crop",
+        "avg_daily_cost": 10000,
+        "currency": "₹",
+        "best_time": "Nov – Mar",
+        "highlights": ["Burj Khalifa", "Desert Safari", "Palm Jumeirah", "Dubai Mall"],
+        "tags": ["luxury", "shopping", "modern"],
+    },
     {
         "id": "goa",
         "name": "Goa",
@@ -24,7 +40,7 @@ DESTINATIONS = [
         "tagline": "Sun, sand & vibes",
         "description": "India's beach paradise with shimmering shores, vibrant nightlife, Portuguese heritage, and the freshest seafood you'll ever taste.",
         "image": "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=800&h=500&fit=crop",
-        "avg_daily_cost": 2500,
+        "avg_daily_cost": 1000,
         "currency": "₹",
         "best_time": "Nov – Feb",
         "highlights": ["Baga Beach", "Dudhsagar Falls", "Old Goa Churches", "Night Markets"],
@@ -39,7 +55,7 @@ DESTINATIONS = [
         "tagline": "Where mountains touch the sky",
         "description": "Snow-capped peaks, adventure sports, and cozy cafés in the Himalayas. Perfect for trekkers, bikers, and couples alike.",
         "image": "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=800&h=500&fit=crop",
-        "avg_daily_cost": 2000,
+        "avg_daily_cost": 1000,
         "currency": "₹",
         "best_time": "Oct – Jun",
         "highlights": ["Rohtang Pass", "Solang Valley", "Old Manali", "Hadimba Temple"],
@@ -246,7 +262,7 @@ REGIONS = ["All", "Asia", "Europe", "Middle East", "Americas"]
 
 
 class LandingView(TemplateView):
-    """Public landing page — redirects authenticated users to dashboard."""
+    """Public landing page redirects authenticated users to dashboard."""
     template_name = 'landing.html'
 
     def get(self, request, *args, **kwargs):
@@ -256,9 +272,9 @@ class LandingView(TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['featured_destinations'] = DESTINATIONS[:6]
+        context['featured_destinations'] = DESTINATIONS[:5]
 
-        # Marquee reviews — row 1 (scrolls left → right)
+        # Marquee reviews row 1 (scrolls left → right)
         context['marquee_row1'] = [
             {'name': 'Rahul M.', 'initial': 'R', 'color': 'linear-gradient(135deg,#6366f1,#8b5cf6)',
              'trip': '🏔️ Manali · 6 people', 'text': 'Used Splitly for our 10-day Manali road trip. No fight about money, ever. The settlement screen was pure magic!'},
@@ -272,12 +288,12 @@ class LandingView(TemplateView):
              'trip': '🗻 Leh-Ladakh · 4 people', 'text': 'The category tracking is amazing. Could see exactly how much we spent on food vs transport. Total game changer.'},
         ]
 
-        # Marquee reviews — row 2 (scrolls right → left, different reviews)
+        # Marquee reviews row 2 (scrolls right → left, different reviews)
         context['marquee_row2'] = [
             {'name': 'Kavya N.', 'initial': 'K', 'color': 'linear-gradient(135deg,#8b5cf6,#6366f1)',
              'trip': '🌸 Thailand · 6 people', 'text': 'Group wallets are brilliant! Everyone put in their share upfront and Splitly handled all the deductions automatically. Love it!'},
             {'name': 'Rohan P.', 'initial': 'R', 'color': 'linear-gradient(135deg,#f43f5e,#ec4899)',
-             'trip': '🏝️ Andaman · 5 people', 'text': 'Best trip app ever. The settlement calculation is so smart — it figured out the minimum payments needed in seconds.'},
+             'trip': '🏝️ Andaman · 5 people', 'text': 'Best trip app ever. The settlement calculation is so smart it figured out the minimum payments needed in seconds.'},
             {'name': 'Ananya B.', 'initial': 'A', 'color': 'linear-gradient(135deg,#06b6d4,#14b8a6)',
              'trip': '🌊 Maldives · 3 people', 'text': 'We used Splitly for a Maldives honeymoon trip with another couple. Perfect for tracking shared vs personal expenses!'},
             {'name': 'Vikram S.', 'initial': 'V', 'color': 'linear-gradient(135deg,#f97316,#f59e0b)',
@@ -294,27 +310,77 @@ class DestinationsView(TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        query = self.request.GET.get('q', '').strip().lower()
+        query = self.request.GET.get('q', '').strip()
         region = self.request.GET.get('region', 'All')
 
-        destinations = DESTINATIONS
-        if query:
-            destinations = [
-                d for d in destinations
-                if query in d['name'].lower()
-                or query in d['country'].lower()
-                or query in ' '.join(d['tags']).lower()
-                or any(query in h.lower() for h in d['highlights'])
-            ]
+        # Seed initial destinations if empty
+        if not Destination.objects.exists():
+            for d in DESTINATIONS:
+                Destination.objects.create(
+                    name=d['name'], country=d['country'], region=d['region'], emoji=d['emoji'],
+                    tagline=d['tagline'], description=d['description'], image_url=d['image'],
+                    avg_daily_cost=d['avg_daily_cost'], currency=d['currency'], best_time=d['best_time'],
+                    highlights=d['highlights'], tags=d['tags']
+                )
+
+        destinations = Destination.objects.all()
+        
         if region and region != 'All':
-            destinations = [d for d in destinations if d['region'] == region]
+            destinations = destinations.filter(region=region)
+            
+        if query:
+            # Search existing destinations
+            filtered_dest = destinations.filter(
+                Q(name__icontains=query) | 
+                Q(country__icontains=query)
+            )
+            
+            # If not found, ask Gemini AI to generate it
+            if not filtered_dest.exists():
+                ai_data = ai_service.generate_destination_data(query)
+                if ai_data:
+                    new_dest = Destination.objects.create(
+                        name=ai_data.get('name', query.title()),
+                        country=ai_data.get('country', ''),
+                        region=ai_data.get('region', 'All'),
+                        emoji=ai_data.get('emoji', '✈️'),
+                        tagline=ai_data.get('tagline', ''),
+                        description=ai_data.get('description', ''),
+                        image_url=ai_data.get('image_url', 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=800&h=500&fit=crop'),
+                        avg_daily_cost=ai_data.get('avg_daily_cost', 0),
+                        currency=ai_data.get('currency', '₹'),
+                        best_time=ai_data.get('best_time', ''),
+                        highlights=ai_data.get('highlights', []),
+                        tags=ai_data.get('tags', []),
+                        itinerary=ai_data.get('itinerary', [])
+                    )
+                    # Show the newly created destination
+                    destinations = [new_dest]
+                else:
+                    destinations = []
+            else:
+                destinations = list(filtered_dest)
+        else:
+            destinations = list(destinations)
+
+        # To keep the template working which expects dest.image (not image_url)
+        for d in destinations:
+            if hasattr(d, 'image_url'):
+                d.image = d.image_url
 
         context['destinations'] = destinations
         context['regions'] = REGIONS
         context['query'] = query
         context['active_region'] = region
-        context['total_count'] = len(DESTINATIONS)
+        context['total_count'] = Destination.objects.count()
         return context
+
+
+class DestinationDetailView(DetailView):
+    """View to display detailed itinerary for a destination."""
+    model = Destination
+    template_name = 'trips/destination_detail.html'
+    context_object_name = 'destination'
 
 
 class DashboardView(LoginRequiredMixin, TemplateView):
@@ -352,6 +418,10 @@ class DashboardView(LoginRequiredMixin, TemplateView):
             status='PENDING'
         ).aggregate(total=Sum('amount'))['total'] or 0
         context['money_to_pay'] = money_to_pay
+
+        net_settlement = money_to_receive - money_to_pay
+        context['net_settlement'] = net_settlement
+        context['abs_net_settlement'] = abs(net_settlement)
         
         # Calculate user's actual share of total expenses (respects split_among)
         personal_expenses_total = Decimal('0')
@@ -473,12 +543,30 @@ class TripAdminMixin(UserPassesTestMixin):
     def test_func(self):
         trip_id = self.kwargs.get('trip_id') or self.kwargs.get('pk')
         trip = get_object_or_404(Trip, pk=trip_id)
+        if not self.request.user.is_authenticated:
+            return False
         member = TripMember.objects.filter(trip=trip, user=self.request.user).first()
         return member and member.role in ['OWNER', 'ADMIN']
 
     def handle_no_permission(self):
-        messages.error(self.request, "You do not have permission to manage this trip.")
+        messages.error(self.request, "You do not have permission to manage this trip (Owner/Admin access required).")
         return redirect('dashboard')
+
+class TripMemberMixin(UserPassesTestMixin):
+    """
+    Ensures that only authenticated members of the trip can perform the action.
+    Passcode-only users are denied edit/create access.
+    """
+    def test_func(self):
+        if not self.request.user.is_authenticated:
+            return False
+        trip_id = self.kwargs.get('trip_id') or self.kwargs.get('pk')
+        trip = get_object_or_404(Trip, pk=trip_id)
+        return TripMember.objects.filter(trip=trip, user=self.request.user).exists()
+
+    def handle_no_permission(self):
+        messages.error(self.request, "You must be logged in as a trip member to perform this action.")
+        return redirect('trip_detail', pk=self.kwargs.get('trip_id') or self.kwargs.get('pk'))
 
 class TripListView(LoginRequiredMixin, ListView):
     model = Trip
@@ -525,9 +613,14 @@ class TripDetailView(TripAccessMixin, DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         trip = self.object
+        
+        if self.request.user.is_authenticated:
+            context['current_member'] = trip.members.filter(user=self.request.user).first()
+        else:
+            context['current_member'] = None
 
-        # Get active tab from GET params, default to 'overview'
-        context['active_tab'] = self.request.GET.get('tab', 'overview')
+        # Get active tab from GET params, default to 'expenses'
+        context['active_tab'] = self.request.GET.get('tab', 'expenses')
 
         # --- Wallet reconciliation ---
         # Silently fix any stale money_used caused by a failed expense deletion.
@@ -804,6 +897,20 @@ class MemberAddView(LoginRequiredMixin, TripAdminMixin, CreateView):
             messages.success(self.request, f"Added {self.object.name} to the trip!")
             return response
 
+class MemberUpdateView(LoginRequiredMixin, TripAdminMixin, UpdateView):
+    model = TripMember
+    template_name = 'trips/member_form.html'
+    fields = ['name', 'phone', 'role']
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['trip'] = get_object_or_404(Trip, pk=self.kwargs['trip_id'])
+        return context
+
+    def get_success_url(self):
+        messages.success(self.request, f"Updated {self.object.name}'s details successfully.")
+        return reverse('trip_detail', kwargs={'pk': self.kwargs['trip_id']}) + "?tab=overview"
+
 class MemberRemoveView(LoginRequiredMixin, TripAdminMixin, DeleteView):
     model = TripMember
     template_name = 'trips/member_confirm_delete.html'
@@ -833,12 +940,20 @@ class MemberRemoveView(LoginRequiredMixin, TripAdminMixin, DeleteView):
             
         messages.success(request, f"Member '{self.object.name}' removed from the trip.")
         trip = self.object.trip
-        response = super().delete(request, *args, **kwargs)
+        
+        try:
+            response = super().delete(request, *args, **kwargs)
+        except Exception as e:
+            if 'ProtectedError' in type(e).__name__:
+                messages.error(request, f"Cannot remove {self.object.name} because they are strictly tied to existing trip records (like expenses paid).")
+                return redirect('trip_detail', pk=trip.pk)
+            raise e
+            
         from expenses.services import calculate_settlements
         calculate_settlements(trip)
         return response
 
-class AdvanceAddView(LoginRequiredMixin, TripAccessMixin, CreateView):
+class AdvanceAddView(LoginRequiredMixin, TripMemberMixin, CreateView):
     model = WalletTransaction
     form_class = WalletTransactionForm
     template_name = 'trips/advance_form.html'
@@ -907,3 +1022,15 @@ class TripUnlockView(View):
             
         messages.error(request, "Incorrect passcode. Please try again.")
         return render(request, 'trips/trip_unlock.html', {'trip': trip})
+
+from django.http import FileResponse, Http404
+from django.conf import settings
+import os
+
+def serve_pwa_file(request, filename):
+    """Serve PWA files (like sw.js or manifest.json) from the root URL to ensure correct scope."""
+    file_path = os.path.join(settings.BASE_DIR, 'static', 'pwa', filename)
+    if os.path.exists(file_path):
+        content_type = 'application/javascript' if filename.endswith('.js') else 'application/json'
+        return FileResponse(open(file_path, 'rb'), content_type=content_type)
+    raise Http404("PWA file not found")

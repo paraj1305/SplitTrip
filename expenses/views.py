@@ -8,7 +8,7 @@ from django.db import transaction
 from django.db.models import Q, Sum, Count
 from django.core.exceptions import ValidationError
 from trips.models import Trip, TripMember, WalletTransaction
-from trips.views import TripAccessMixin, TripAdminMixin
+from trips.views import TripAccessMixin, TripAdminMixin, TripMemberMixin
 from .models import Expense, ExpenseCategory, ExpenseDeduction, Settlement, Attachment
 from .forms import ExpenseForm, AttachmentForm
 from .services import process_expense_deduction, revert_expense_deduction, calculate_settlements
@@ -19,14 +19,16 @@ from xhtml2pdf import pisa
 from django.template.loader import get_template
 from django.http import HttpResponse
 
-class ExpenseCreateView(TripAccessMixin, CreateView):
+class ExpenseCreateView(TripMemberMixin, CreateView):
     model = Expense
     form_class = ExpenseForm
     template_name = 'expenses/expense_form.html'
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
-        kwargs['trip'] = get_object_or_404(Trip, pk=self.kwargs['trip_id'])
+        trip = get_object_or_404(Trip, pk=self.kwargs['trip_id'])
+        kwargs['trip'] = trip
+        kwargs['current_member'] = trip.members.filter(user=self.request.user).first()
         return kwargs
 
     def get_context_data(self, **kwargs):
@@ -34,6 +36,8 @@ class ExpenseCreateView(TripAccessMixin, CreateView):
         trip = get_object_or_404(Trip, pk=self.kwargs['trip_id'])
         context['trip'] = trip
         context['members'] = trip.members.all()
+        # Pre-select the current logged-in user's member
+        context['current_member'] = trip.members.filter(user=self.request.user).first()
         # Provide categories for datalist autocomplete
         context['existing_categories'] = ExpenseCategory.objects.filter(
             Q(trip=trip) | Q(trip__isnull=True)
@@ -65,7 +69,7 @@ class ExpenseCreateView(TripAccessMixin, CreateView):
                 # Save expense
                 expense = form.save()
 
-                # Set split_among members (M2M — must be set after save)
+                # Set split_among members (M2M must be set after save)
                 split_ids = self.request.POST.getlist('split_member_ids')
                 if split_ids:
                     expense.split_among.set(split_ids)
@@ -83,7 +87,7 @@ class ExpenseCreateView(TripAccessMixin, CreateView):
         messages.success(self.request, f"Expense '{expense.title}' recorded and deducted from wallets!")
         return redirect(self.get_success_url())
 
-class ExpenseUpdateView(TripAccessMixin, UpdateView):
+class ExpenseUpdateView(TripAdminMixin, UpdateView):
     model = Expense
     form_class = ExpenseForm
     template_name = 'expenses/expense_form.html'
@@ -91,6 +95,7 @@ class ExpenseUpdateView(TripAccessMixin, UpdateView):
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs['trip'] = self.object.trip
+        kwargs['current_member'] = self.object.trip.members.filter(user=self.request.user).first()
         return kwargs
 
     def get_context_data(self, **kwargs):
@@ -144,7 +149,7 @@ class ExpenseUpdateView(TripAccessMixin, UpdateView):
         messages.success(self.request, "Expense updated successfully!")
         return redirect(self.get_success_url())
 
-class ExpenseDeleteView(TripAccessMixin, DeleteView):
+class ExpenseDeleteView(TripAdminMixin, DeleteView):
     model = Expense
     template_name = 'expenses/expense_confirm_delete.html'
 
@@ -174,6 +179,12 @@ class ExpenseDetailView(TripAccessMixin, DetailView):
         # Split members: explicit selection or all trip members
         context['split_members'] = self.object.get_split_members()
         context['is_split_all'] = not self.object.split_among.exists()
+        
+        if self.request.user.is_authenticated:
+            context['current_member'] = self.object.trip.members.filter(user=self.request.user).first()
+        else:
+            context['current_member'] = None
+            
         return context
 
 class CategoryListView(TripAccessMixin, ListView):
@@ -212,7 +223,7 @@ class CategoryListView(TripAccessMixin, ListView):
         context['category_stats'] = stats_list
         return context
 
-class SettlementMarkPaidView(LoginRequiredMixin, TripAccessMixin, View):
+class SettlementMarkPaidView(LoginRequiredMixin, TripAdminMixin, View):
     def post(self, request, trip_id, pk):
         settlement = get_object_or_404(Settlement, pk=pk, trip_id=trip_id)
         settlement.status = 'PAID'
@@ -220,7 +231,7 @@ class SettlementMarkPaidView(LoginRequiredMixin, TripAccessMixin, View):
         messages.success(request, f"Settlement of {settlement.trip.currency} {settlement.amount} marked as paid.")
         return redirect(reverse('trip_detail', kwargs={'pk': trip_id}) + "?tab=settlements")
 
-class AttachmentAddView(LoginRequiredMixin, TripAccessMixin, CreateView):
+class AttachmentAddView(LoginRequiredMixin, TripMemberMixin, CreateView):
     model = Attachment
     form_class = AttachmentForm
     template_name = 'expenses/attachment_form.html'
@@ -253,7 +264,7 @@ class AttachmentAddView(LoginRequiredMixin, TripAccessMixin, CreateView):
         messages.success(self.request, "Document uploaded successfully!")
         return response
 
-class AttachmentDeleteView(LoginRequiredMixin, TripAccessMixin, DeleteView):
+class AttachmentDeleteView(LoginRequiredMixin, TripAdminMixin, DeleteView):
     model = Attachment
     template_name = 'expenses/attachment_confirm_delete.html'
 

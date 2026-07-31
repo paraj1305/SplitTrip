@@ -27,7 +27,7 @@
                                 <th>Amount</th>
                                 <th>Payment Method</th>
                                 <th>Remark</th>
-                                <th>Transaction ID</th>
+
                             </tr>
                         </thead>
                         <tbody>
@@ -45,7 +45,7 @@
                                     </td>
                                     <td>{{ tx.payment_method|default:"-" }}</td>
                                     <td>{{ tx.remark|default:"-" }}</td>
-                                    <td class="text-muted small" style="font-family: monospace;">{{ tx.transaction_id }}</td>
+
                                 </tr>
                             {% endfor %}
                         </tbody>

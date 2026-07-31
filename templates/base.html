@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,69 +15,18 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Custom CSS -->
     <link href="/static/css/styles.css" rel="stylesheet">
+    
+    <!-- PWA / iOS Support -->
+    <link rel="manifest" href="/static/pwa/manifest.json">
+    <meta name="theme-color" content="#6366f1">
+    <link rel="apple-touch-icon" href="/static/pwa/icons/icon-192x192.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Splitly">
+    
     {% block extra_css %}{% endblock %}
 </head>
 <body>
-    <!-- Top Navbar -->
-    <nav class="navbar navbar-expand-lg border-bottom sticky-top px-3 py-2.5">
-        <div class="container-fluid">
-            <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'dashboard' %}">
-                <img src="{% static 'images/logo.png' %}" alt="Splitly" style="height: 38px; width: auto; object-fit: contain;">
-            </a>
-            
-            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#topNavbar" aria-controls="topNavbar" aria-expanded="false" aria-label="Toggle navigation">
-                <i class="bi bi-grid-fill text-primary fs-4"></i>
-            </button>
-            
-            <div class="collapse navbar-collapse" id="topNavbar">
-                <ul class="navbar-nav ms-auto align-items-center gap-3 mt-2 mt-lg-0">
-                    {% if user.is_authenticated %}
-                        <li class="nav-item">
-                            <a class="nav-link text-secondary position-relative px-2 d-flex align-items-center" href="{% url 'notification_list' %}">
-                                <i class="bi bi-bell-fill fs-5 text-secondary"></i>
-                                {% if unread_notifications_count > 0 %}
-                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem; padding: 0.3em 0.5em;">
-                                        {{ unread_notifications_count }}
-                                    </span>
-                                {% endif %}
-                            </a>
-                        </li>
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle text-secondary d-flex align-items-center gap-2 px-2" href="#" id="navbarUserDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                {% if user.profile_photo %}
-                                    <img src="{{ user.profile_photo.url }}" class="avatar-sm" alt="{{ user.get_full_name|default:user.email }}">
-                                {% else %}
-                                    <span class="avatar-placeholder-sm" style="background: var(--primary-gradient); color: #fff;">{{ user.email|slice:":1"|upper }}</span>
-                                {% endif %}
-                                <span class="d-none d-md-inline fw-bold text-dark">{{ user.get_full_name|default:user.email }}</span>
-                            </a>
-                            <ul class="dropdown-menu dropdown-menu-end shadow-lg border border-clean rounded-4 p-2" aria-labelledby="navbarUserDropdown">
-                                <li><a class="dropdown-item rounded-3 py-2 d-flex align-items-center gap-2" href="{% url 'profile' %}"><i class="bi bi-person text-primary"></i> Profile</a></li>
-                                <li><a class="dropdown-item rounded-3 py-2 d-flex align-items-center gap-2" href="{% url 'profile_edit' %}"><i class="bi bi-gear text-primary"></i> Settings</a></li>
-                                <li><a class="dropdown-item rounded-3 py-2 d-flex align-items-center gap-2" href="{% url 'password_change' %}"><i class="bi bi-key text-primary"></i> Change Password</a></li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li>
-                                    <form method="post" action="{% url 'logout' %}" class="d-inline">
-                                        {% csrf_token %}
-                                        <button type="submit" class="dropdown-item rounded-3 py-2 text-danger d-flex align-items-center gap-2 w-100 border-0 bg-transparent fw-semibold">
-                                            <i class="bi bi-box-arrow-right"></i> Logout
-                                        </button>
-                                    </form>
-                                </li>
-                            </ul>
-                        </li>
-                    {% else %}
-                        <li class="nav-item">
-                            <a class="btn btn-sm btn-outline-primary px-3 me-2" href="{% url 'login' %}">Login</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="btn btn-sm btn-primary px-3" href="{% url 'register' %}">Sign Up</a>
-                        </li>
-                    {% endif %}
-                </ul>
-            </div>
-        </div>
-    </nav>
 
     <!-- Layout Container -->
     <div class="main-container">
@@ -209,6 +159,9 @@
 
     <!-- Bootstrap 5 Bundle JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- PWA Install Popup -->
+    {% include 'includes/pwa_install_prompt.html' %}
+
     {% block extra_js %}{% endblock %}
 </body>
 </html>

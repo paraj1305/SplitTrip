@@ -5,125 +5,90 @@
 {% block content %}
 <div class="container-fluid px-0">
     <div class="row justify-content-center">
-        <div class="col-lg-8">
+        <div class="col-lg-11">
             <div class="d-flex align-items-center gap-2 mb-4">
                 <a href="{% if object %}{% url 'trip_detail' object.pk %}{% else %}{% url 'trip_list' %}{% endif %}" class="btn btn-sm btn-outline-secondary d-flex align-items-center justify-content-center px-2 py-1">
                     <i class="bi bi-arrow-left"></i>
                 </a>
                 <div>
-                    <h1 class="h3 fw-bold mb-0">{% if object %}Edit Trip Details{% else %}Create New Trip{% endif %}</h1>
+                    <h1 class="h3 fw-extrabold mb-0 font-heading">{% if object %}Edit Trip Details{% else %}Create New Trip{% endif %}</h1>
+                    <p class="text-secondary small mb-0 fw-semibold">Set up your trip details, budget, and dates</p>
                 </div>
             </div>
             
-            <div class="card card-flat shadow-sm">
+            <div class="card card-flat shadow-sm border-0">
                 <div class="card-body p-4">
                     <form method="post" enctype="multipart/form-data" novalidate>
                         {% csrf_token %}
                         
                         {% if form.non_field_errors %}
                             <div class="alert alert-danger alert-custom mb-4">
-                                {% for error in form.non_field_errors %}
-                                    <div>{{ error }}</div>
-                                {% endfor %}
+                                {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
                             </div>
                         {% endif %}
-                        
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <label for="{{ form.name.id_for_label }}" class="form-label fw-semibold">Trip Name</label>
+
+                        <div class="row g-4">
+                            <div class="col-12 col-md-4">
+                                <label for="{{ form.name.id_for_label }}" class="form-label fw-bold text-dark">Trip Name</label>
                                 {{ form.name }}
-                                {% if form.name.errors %}
-                                    <div class="text-danger small mt-1">{{ form.name.errors.0 }}</div>
-                                {% endif %}
+                                {% if form.name.errors %}<div class="text-danger small mt-1">{{ form.name.errors.0 }}</div>{% endif %}
                             </div>
-                            <div class="col-md-6">
-                                <label for="{{ form.destination.id_for_label }}" class="form-label fw-semibold">Destination</label>
+                            <div class="col-12 col-md-4">
+                                <label for="{{ form.destination.id_for_label }}" class="form-label fw-bold text-dark">Destination</label>
                                 {{ form.destination }}
-                                {% if form.destination.errors %}
-                                    <div class="text-danger small mt-1">{{ form.destination.errors.0 }}</div>
-                                {% endif %}
+                                {% if form.destination.errors %}<div class="text-danger small mt-1">{{ form.destination.errors.0 }}</div>{% endif %}
                             </div>
-                        </div>
-                        
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <label for="{{ form.budget.id_for_label }}" class="form-label fw-semibold">Budget Limit</label>
-                                {{ form.budget }}
-                                {% if form.budget.errors %}
-                                    <div class="text-danger small mt-1">{{ form.budget.errors.0 }}</div>
-                                {% endif %}
-                            </div>
-                            <div class="col-md-6">
-                                <label for="{{ form.currency.id_for_label }}" class="form-label fw-semibold">Currency Code</label>
-                                {{ form.currency }}
-                                {% if form.currency.errors %}
-                                    <div class="text-danger small mt-1">{{ form.currency.errors.0 }}</div>
-                                {% endif %}
-                            </div>
-                        </div>
-                        
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <label for="{{ form.start_date.id_for_label }}" class="form-label fw-semibold">Start Date</label>
-                                {{ form.start_date }}
-                                {% if form.start_date.errors %}
-                                    <div class="text-danger small mt-1">{{ form.start_date.errors.0 }}</div>
-                                {% endif %}
-                            </div>
-                            <div class="col-md-6">
-                                <label for="{{ form.end_date.id_for_label }}" class="form-label fw-semibold">End Date</label>
-                                {{ form.end_date }}
-                                {% if form.end_date.errors %}
-                                    <div class="text-danger small mt-1">{{ form.end_date.errors.0 }}</div>
-                                {% endif %}
-                            </div>
-                        </div>
-                        
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <label for="{{ form.status.id_for_label }}" class="form-label fw-semibold">Trip Status</label>
+                            <div class="col-12 col-md-4">
+                                <label for="{{ form.status.id_for_label }}" class="form-label fw-bold text-dark">Trip Status</label>
                                 {{ form.status }}
-                                {% if form.status.errors %}
-                                    <div class="text-danger small mt-1">{{ form.status.errors.0 }}</div>
-                                {% endif %}
+                                {% if form.status.errors %}<div class="text-danger small mt-1">{{ form.status.errors.0 }}</div>{% endif %}
                             </div>
-                            <div class="col-md-6">
-                                <label for="{{ form.cover_image.id_for_label }}" class="form-label fw-semibold">Cover Image</label>
-                                {{ form.cover_image }}
-                                {% if form.cover_image.errors %}
-                                    <div class="text-danger small mt-1">{{ form.cover_image.errors.0 }}</div>
-                                {% endif %}
+
+                            <div class="col-12 col-md-4">
+                                <label for="{{ form.start_date.id_for_label }}" class="form-label fw-bold text-dark">Start Date</label>
+                                {{ form.start_date }}
+                                {% if form.start_date.errors %}<div class="text-danger small mt-1">{{ form.start_date.errors.0 }}</div>{% endif %}
                             </div>
-                        </div>
-                        
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <label for="{{ form.passcode.id_for_label }}" class="form-label fw-semibold">Trip Passcode / Pattern (Optional)</label>
+                            <div class="col-12 col-md-4">
+                                <label for="{{ form.end_date.id_for_label }}" class="form-label fw-bold text-dark">End Date</label>
+                                {{ form.end_date }}
+                                {% if form.end_date.errors %}<div class="text-danger small mt-1">{{ form.end_date.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label for="{{ form.budget.id_for_label }}" class="form-label fw-bold text-dark">Budget Limit & Currency</label>
+                                <div class="input-group">
+                                    {{ form.currency }}
+                                    {{ form.budget }}
+                                </div>
+                                {% if form.currency.errors %}<div class="text-danger small mt-1">{{ form.currency.errors.0 }}</div>{% endif %}
+                                {% if form.budget.errors %}<div class="text-danger small mt-1">{{ form.budget.errors.0 }}</div>{% endif %}
+                            </div>
+
+                            <div class="col-12 col-md-4">
+                                <label for="{{ form.passcode.id_for_label }}" class="form-label fw-bold text-dark">Passcode <span class="text-muted fw-normal">(Optional)</span></label>
                                 {{ form.passcode }}
-                                {% if form.passcode.errors %}
-                                    <div class="text-danger small mt-1">{{ form.passcode.errors.0 }}</div>
-                                {% endif %}
-                                <div class="form-text small">Allows guests to view the trip and log expenses using this passcode.</div>
+                                {% if form.passcode.errors %}<div class="text-danger small mt-1">{{ form.passcode.errors.0 }}</div>{% endif %}
+                                <div class="form-text small">Guests can view the trip using this passcode (read-only access).</div>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label for="{{ form.cover_image.id_for_label }}" class="form-label fw-bold text-dark">Cover Image</label>
+                                {{ form.cover_image }}
+                                {% if form.cover_image.errors %}<div class="text-danger small mt-1">{{ form.cover_image.errors.0 }}</div>{% endif %}
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label for="{{ form.description.id_for_label }}" class="form-label fw-bold text-dark">Description</label>
+                                {{ form.description }}
+                                {% if form.description.errors %}<div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label for="{{ form.notes.id_for_label }}" class="form-label fw-bold text-dark">Notes</label>
+                                {{ form.notes }}
+                                {% if form.notes.errors %}<div class="text-danger small mt-1">{{ form.notes.errors.0 }}</div>{% endif %}
                             </div>
                         </div>
-                        
-                        <div class="mb-3">
-                            <label for="{{ form.description.id_for_label }}" class="form-label fw-semibold">Description</label>
-                            {{ form.description }}
-                            {% if form.description.errors %}
-                                <div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>
-                            {% endif %}
-                        </div>
-                        
-                        <div class="mb-4">
-                            <label for="{{ form.notes.id_for_label }}" class="form-label fw-semibold">Notes</label>
-                            {{ form.notes }}
-                            {% if form.notes.errors %}
-                                <div class="text-danger small mt-1">{{ form.notes.errors.0 }}</div>
-                            {% endif %}
-                        </div>
-                        
-                        <div class="d-flex gap-2 justify-content-end">
+
+                        <div class="d-flex gap-2 justify-content-end mt-4">
                             <a href="{% if object %}{% url 'trip_detail' object.pk %}{% else %}{% url 'trip_list' %}{% endif %}" class="btn btn-outline-secondary">Cancel</a>
                             <button type="submit" class="btn btn-primary">{% if object %}Save Changes{% else %}Create Trip{% endif %}</button>
                         </div>
@@ -134,3 +99,4 @@
     </div>
 </div>
 {% endblock %}
+

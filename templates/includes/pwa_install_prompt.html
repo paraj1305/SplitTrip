@@ -1,0 +1,80 @@
+<!-- PWA Install Prompt -->
+<div id="pwa-install-toast" class="position-fixed bottom-0 start-50 translate-middle-x p-3" style="z-index: 1080; display: none; width: 100%; max-width: 400px; padding-bottom: 24px !important;">
+    <div class="card shadow-lg border-0 rounded-4" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);">
+        <div class="card-body p-3 d-flex align-items-center gap-3">
+            <img src="/static/pwa/icons/icon-192x192.png" alt="App Icon" class="rounded-3 shadow-sm" style="width: 48px; height: 48px; object-fit: cover;">
+            <div class="flex-grow-1">
+                <h6 class="mb-1 fw-bold text-dark" style="font-size: 0.95rem;">Install Splitly App</h6>
+                <p class="mb-0 text-muted" id="pwa-install-msg" style="font-size: 0.8rem; line-height: 1.3;">Add to home screen for quick access</p>
+            </div>
+            <button id="pwa-install-btn" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold shadow-sm d-none">Install</button>
+            <button type="button" class="btn-close ms-1" id="pwa-close-btn" aria-label="Close" style="font-size: 0.7rem;"></button>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const installToast = document.getElementById('pwa-install-toast');
+        const installBtn = document.getElementById('pwa-install-btn');
+        const closeBtn = document.getElementById('pwa-close-btn');
+        const installMsg = document.getElementById('pwa-install-msg');
+        let deferredPrompt;
+
+        // Check if already installed
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+        const hasPrompted = localStorage.getItem('pwa_prompt_dismissed');
+
+        if (isStandalone) return; // Don't show if already in app mode
+
+        // Handle close button
+        closeBtn.addEventListener('click', () => {
+            installToast.style.display = 'none';
+            localStorage.setItem('pwa_prompt_dismissed', 'true');
+        });
+
+        // Android / Chrome: Capture the install prompt event
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            
+            if (!hasPrompted) {
+                installBtn.classList.remove('d-none');
+                installToast.style.display = 'block';
+            }
+        });
+
+        // Install button click logic
+        installBtn.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    installToast.style.display = 'none';
+                }
+                deferredPrompt = null;
+            } else {
+                // Fallback if they click install but the native prompt isn't available (e.g. desktop mobile view)
+                alert("To install the app on this device, look for the 'Install' icon in your browser's address bar or share menu!");
+            }
+        });
+
+        // iOS Safari: Show manual instructions since Apple blocks the install prompt
+        const isIos = /ipad|iphone|ipod/.test(navigator.userAgent.toLowerCase());
+        const isSafari = /safari/.test(navigator.userAgent.toLowerCase()) && !/chrome/.test(navigator.userAgent.toLowerCase());
+        
+        if (isIos && isSafari && !hasPrompted && !isStandalone) {
+            installMsg.innerHTML = 'Tap <i class="bi bi-box-arrow-up mx-1"></i> and select <b>Add to Home Screen</b>';
+            installToast.style.display = 'block';
+        }
+
+        // Fallback for testing in Chrome Mobile View: 
+        // Force show the popup if screen is small after 1 second, even if beforeinstallprompt didn't fire
+        setTimeout(() => {
+            if (!hasPrompted && !isStandalone && installToast.style.display === 'none' && window.innerWidth <= 768 && !isIos) {
+                installBtn.classList.remove('d-none');
+                installToast.style.display = 'block';
+            }
+        }, 1000);
+    });
+</script>

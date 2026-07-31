@@ -106,8 +106,13 @@ h1, h2, h3, h4, h5, h6, .font-heading {
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-right: 1px solid var(--border-clean) !important;
-    min-height: calc(100vh - 57px);
-    padding-top: 1.5rem;
+    height: 100vh;
+    padding-top: 0;
+    position: sticky;
+    top: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
 }
 
 .sidebar .nav-link {
@@ -664,4 +669,63 @@ input[type="text"]:focus, input[type="password"]:focus, input[type="email"]:focu
     .metric-value {
         font-size: 1.25rem;
     }
+}
+
+/* ============================================
+   Premium Pill-Style Filter Bar
+   ============================================ */
+.filter-pill-input,
+.filter-pill-select {
+    height: 38px;
+    border-radius: 50px !important;
+    border: 1.5px solid var(--border-clean) !important;
+    background: #ffffff !important;
+    font-size: 0.855rem !important;
+    font-weight: 500 !important;
+    color: var(--text-primary) !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    box-shadow: none !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.filter-pill-input:focus,
+.filter-pill-select:focus {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12) !important;
+    outline: none !important;
+}
+
+.filter-pill-input::placeholder {
+    color: #b0b9c8;
+    font-weight: 400;
+}
+
+/* Keep the select arrow visible */
+.filter-pill-select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath fill='%2394a3b8' d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: calc(100% - 12px) center !important;
+    padding-right: 30px !important;
+}
+
+/* Avatar Styles */
+.avatar-sm {
+    width: 32px;
+    height: 32px;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.avatar-placeholder-sm {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 600;
 }

@@ -18,11 +18,15 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
-from trips.views import DashboardView, LandingView
+from trips.views import DashboardView, LandingView, serve_pwa_file
+from django.views.generic import TemplateView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', LandingView.as_view(), name='home'),
+    path('sw.js', serve_pwa_file, {'filename': 'sw.js'}, name='sw'),
+    path('manifest.json', serve_pwa_file, {'filename': 'manifest.json'}, name='manifest'),
+    path('offline/', TemplateView.as_view(template_name='offline.html'), name='offline'),
     path('dashboard/', DashboardView.as_view(), name='dashboard'),
     path('accounts/', include('accounts.urls')),
     path('trips/', include('trips.urls')),

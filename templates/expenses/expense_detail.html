@@ -52,12 +52,16 @@
                     {% endif %}
 
                     <div class="d-flex gap-2">
+                        {% if current_member and current_member.role in "OWNER,ADMIN" %}
                         <a href="{% url 'expense_edit' trip.pk expense.pk %}" class="btn btn-primary d-flex align-items-center gap-1.5">
                             <i class="bi bi-pencil"></i> Edit Expense
                         </a>
-                        <a href="{% url 'expense_delete' trip.pk expense.pk %}" class="btn btn-outline-danger d-flex align-items-center gap-1.5">
+                        <button type="button" data-bs-toggle="modal" data-bs-target="#globalDeleteModal" data-delete-url="{% url 'expense_delete' trip.pk expense.pk %}" class="btn btn-outline-danger d-flex align-items-center gap-1.5">
                             <i class="bi bi-trash"></i> Delete
-                        </a>
+                        </button>
+                        {% else %}
+                        <span class="badge bg-light text-secondary border p-2"><i class="bi bi-info-circle me-1"></i> Read Only (Ask Admin to Edit)</span>
+                        {% endif %}
                     </div>
                 </div>
             </div>
@@ -165,7 +169,9 @@
                         <i class="bi bi-file-earmark-text display-4 text-muted mb-2"></i>
                         <p class="text-secondary mb-0">No receipt attached to this expense.</p>
                     </div>
+                    {% if current_member and current_member.role in "OWNER,ADMIN" %}
                     <a href="{% url 'expense_edit' trip.pk expense.pk %}" class="btn btn-sm btn-outline-primary">Attach Receipt</a>
+                    {% endif %}
                 {% endif %}
             </div>
         </div>

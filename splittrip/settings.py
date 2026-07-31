@@ -25,7 +25,8 @@ SECRET_KEY = 'django-insecure-$g=ig!fbe^v49(@x-88!hnmgn)q+(*m@5t3yx#b(al&ah1*h60
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*']  # Allow all hosts for development (ngrok, localhost, etc)
+CSRF_TRUSTED_ORIGINS = ['https://*.ngrok-free.app', 'https://*.ngrok.io']  # Allow POST requests from ngrok
 
 
 # Application definition
