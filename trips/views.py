@@ -690,7 +690,7 @@ class TripDetailView(TripAccessMixin, DetailView):
             
         context['expenses'] = expenses.order_by('-date', '-created_at')
         
-        context['settlements'] = trip.settlements.all().select_related('from_member', 'to_member')
+        context['settlements'] = trip.settlements.all().select_related('from_member', 'to_member').order_by('-created_at')
         context['attachments'] = trip.attachments.all().select_related('expense', 'uploaded_by')
         
         # Current user's member details in this trip
@@ -765,7 +765,7 @@ class TripDetailView(TripAccessMixin, DetailView):
         # Recalculate settlements fresh to ensure accuracy after any expense deletion/edits
         from expenses.services import calculate_settlements
         calculate_settlements(trip)
-        context['settlements'] = trip.settlements.all().select_related('from_member', 'to_member')
+        context['settlements'] = trip.settlements.all().select_related('from_member', 'to_member').order_by('-created_at')
 
         member_analytics = []
         for m in context['members']:

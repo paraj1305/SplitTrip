@@ -212,7 +212,18 @@ def calculate_settlements(trip):
                 payment_source='OUT_OF_POCKET'
             ).aggregate(total=Sum('amount'))['total'] or Decimal('0')
             their_share = member_shares.get(m.id, Decimal('0'))
-            net_bal = money_used + out_of_pocket_paid - their_share
+            
+            # Money paid TO someone else increases net_balance (treated like out_of_pocket_paid)
+            paid_to_others = Settlement.objects.filter(
+                trip=trip, from_member=m, status='PAID'
+            ).aggregate(total=Sum('amount'))['total'] or Decimal('0')
+            
+            # Money received FROM someone else decreases net_balance
+            received_from_others = Settlement.objects.filter(
+                trip=trip, to_member=m, status='PAID'
+            ).aggregate(total=Sum('amount'))['total'] or Decimal('0')
+            
+            net_bal = money_used + out_of_pocket_paid + paid_to_others - received_from_others - their_share
             balances.append({
                 'member': m,
                 'balance': net_bal
